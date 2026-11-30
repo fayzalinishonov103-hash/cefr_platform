@@ -71,6 +71,23 @@
       </div>
       <audio id="player" controls class="w-full hidden"></audio>
       <p class="text-[11px]" style="color:var(--mut)">Yozuv faqat matnga aylantirish uchun yuboriladi va saqlanmaydi. AI talaffuzni baholamaydi, faqat nima deganingizni (mazmun, ravonlik, lugʻat, grammatika) baholaydi.</p>
+      {% if model_answer %}
+      <details class="field p-3.5 rounded-xl border text-xs mt-3" style="border-color:var(--line)">
+        <summary class="font-bold text-cyan-500 cursor-pointer select-none">
+          💡 C1 Lugʻat Maslahatlari (Tayyorlanish uchun yordam)
+        </summary>
+        <div class="mt-2.5 pt-2 border-t space-y-1.5" style="border-color:var(--line)">
+          <p class="font-semibold" style="color:var(--mut)">Ushbu mavzuda foydalanish tavsiya etiladigan C1 iboralar:</p>
+          <div class="flex flex-wrap gap-1.5">
+            {% for c in model_answer.collocations %}
+            <span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-500 border border-cyan-500/30 text-[11px] font-mono" title="{{ c.uz }}">
+              {{ c.phrase }}
+            </span>
+            {% endfor %}
+          </div>
+        </div>
+      </details>
+      {% endif %}
     </div>
   </section>
 </div>

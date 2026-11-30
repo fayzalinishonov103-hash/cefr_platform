@@ -22,6 +22,7 @@ from extensions import db
 from generator import openai_tts
 from importer import parse_json
 from models import SpeakingPrompt, SkillResult
+from speaking_data import get_model_answer
 from writing import ask_grader, normalize_grade
 
 bp = Blueprint("speaking", __name__)
@@ -114,7 +115,9 @@ def task(prompt_id):
     prompt = db.get_or_404(SpeakingPrompt, prompt_id)
     if not (prompt.is_active or current_user.is_admin):
         abort(404)
-    return render_template("speaking_task.html", prompt=prompt, label=PART_LABELS.get(prompt.part, ""))
+    model_ans = get_model_answer(prompt_id)
+    return render_template("speaking_task.html", prompt=prompt, label=PART_LABELS.get(prompt.part, ""),
+                           model_answer=model_ans)
 
 
 @bp.route("/speaking/<int:prompt_id>/submit", methods=["POST"])
@@ -184,8 +187,10 @@ def result(result_id):
     item = db.session.get(SkillResult, result_id)
     if item is None or item.user_id != current_user.id or item.skill != "speaking":
         abort(404)
+    prompt_id = (item.feedback or {}).get("prompt_id")
+    model_ans = get_model_answer(prompt_id) if prompt_id else None
     return render_template("speaking_result.html", r=item, f=item.feedback, g=item.feedback["grade"],
-                           labels=PART_LABELS)
+                           labels=PART_LABELS, model_answer=model_ans)
 
 
 EXAMINER_SYSTEM = """You are an experienced, polite British CEFR Speaking Examiner conducting a realistic interactive interview with an Uzbek candidate.

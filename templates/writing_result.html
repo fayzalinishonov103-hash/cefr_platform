@@ -53,5 +53,155 @@
     <div class="wh"><span class="dot"></span><span>SIZNING MATNINGIZ</span></div>
     <div class="p-5 read whitespace-pre-line">{{ f.text }}</div>
   </section>
+
+  <!-- C1 MASTER CLASS: INSHONI C1 DARAJAGA OʻGIRISH -->
+  <section class="lg:col-span-12 win" id="c1Section">
+    <div class="wh flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="dot !bg-cyan-400"></span><span class="dot !bg-indigo-400"></span>
+        <span>C1 MASTER CLASS: INSHONI C1 DARAJAGA OʻGIRISH (AI REWRITER)</span>
+      </div>
+      <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 uppercase font-mono font-bold">Cambridge Band 8.5+ Standart</span>
+    </div>
+
+    <div class="p-5 space-y-5" id="c1Container">
+      {% set rw = f.c1_rewrite %}
+      {% if rw %}
+        {% include "_c1_rewrite_card.html" %}
+      {% else %}
+        <div id="c1PromptArea" class="text-center py-8 space-y-4">
+          <div class="w-14 h-14 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-2xl flex items-center justify-center mx-auto">
+            ✍️
+          </div>
+          <div>
+            <h3 class="text-lg font-bold" style="color:var(--wtx)">Inshongiz C1 darajada qanday yangragan boʻlardi?</h3>
+            <p class="text-xs max-w-lg mx-auto mt-1 leading-relaxed" style="color:var(--mut)">
+              Oddiy jumlalarni akademik darajaga oʻgiring, oʻzbekcha toʻgʻridan-toʻgʻri tarjima xatolarini aniqlang va C1 kollokatsiyalarni oʻrganing.
+            </p>
+          </div>
+          <button type="button" id="btnRewriteC1" class="btn lime text-sm font-bold shadow-lg px-6 py-2.5" onclick="triggerC1Rewrite({{ r.id }})">
+            ✨ INSHONI C1 DARAJAGA OʻGIRISH
+          </button>
+        </div>
+        <div id="c1ResultArea" class="hidden space-y-5"></div>
+      {% endif %}
+    </div>
+  </section>
 </div>
+
+<script>
+async function triggerC1Rewrite(resultId) {
+  const btn = document.getElementById("btnRewriteC1");
+  const promptArea = document.getElementById("c1PromptArea");
+  const resultArea = document.getElementById("c1ResultArea");
+  if (!btn) return;
+
+  btn.disabled = true;
+  btn.innerHTML = `<span class="animate-spin inline-block mr-2">⏳</span> C1 darajaga oʻgirilmoqda...`;
+
+  try {
+    const res = await fetch(`/writing/result/${resultId}/rewrite-c1`, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": document.querySelector('input[name="csrf_token"]') ? document.querySelector('input[name="csrf_token"]').value : "{{ csrf_token() }}"
+      }
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      alert(data.error || "Xatolik yuz berdi");
+      btn.disabled = false;
+      btn.innerText = "✨ Qayta urinib koʻrish";
+      return;
+    }
+
+    renderC1Rewrite(data.data);
+    promptArea.classList.add("hidden");
+    resultArea.classList.remove("hidden");
+  } catch (err) {
+    console.error(err);
+    alert("Tarmoq xatosi yuz berdi. Qaytadan urinib koʻring.");
+    btn.disabled = false;
+    btn.innerText = "✨ Qayta urinib koʻrish";
+  }
+}
+
+function renderC1Rewrite(rw) {
+  const container = document.getElementById("c1ResultArea");
+  let html = "";
+
+  // Coach tip
+  if (rw.coach_tip) {
+    html += `<div class="p-4 rounded-xl field border" style="border-color:var(--line)">
+      <div class="flex items-center gap-2 text-cyan-500 font-bold text-xs mb-1">
+        <span>💡</span> <span>EKSPERT MASLAHATI (COACH TIP)</span>
+      </div>
+      <p class="text-sm leading-relaxed" style="color:var(--wtx)">${escapeHtml(rw.coach_tip)}</p>
+    </div>`;
+  }
+
+  // Full C1 Version
+  html += `<div class="p-5 rounded-xl border bg-cyan-500/5 border-cyan-500/20 space-y-3">
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-bold text-cyan-500 uppercase tracking-wide">🏆 TOʻLIQ C1 AKADEMIK INSHO</span>
+      <button type="button" class="btn !py-1 !px-2.5 text-xs font-bold" onclick="navigator.clipboard.writeText(${JSON.stringify(rw.upgraded_full_text)}); alert('Nusxa olindi!');">
+        📋 Nusxa olish
+      </button>
+    </div>
+    <div class="read text-sm leading-relaxed whitespace-pre-line" style="color:var(--wtx)">${escapeHtml(rw.upgraded_full_text)}</div>
+  </div>`;
+
+  // Sentence-by-sentence comparison
+  if (rw.sentences && rw.sentences.length) {
+    html += `<div class="space-y-3">
+      <h4 class="text-xs font-bold uppercase tracking-wider" style="color:var(--mut)">Jumla-ma-jumla taqqoslash (Before & After)</h4>
+      <div class="space-y-2.5">`;
+    rw.sentences.forEach(s => {
+      html += `<div class="field p-3.5 rounded-xl border space-y-1.5" style="border-color:var(--line)">
+        <div class="text-xs text-rose-500 line-through opacity-80">🔴 ${escapeHtml(s.original)}</div>
+        <div class="text-sm font-medium text-emerald-500">🟢 ${escapeHtml(s.c1_version)}</div>
+        ${s.key_change ? `<div class="text-[11px] pt-1 border-t" style="border-color:var(--line); color:var(--mut)"><b>Tahlil:</b> ${escapeHtml(s.key_change)}</div>` : ''}
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  // Uzbek L1 Errors
+  if (rw.uzbek_l1_errors && rw.uzbek_l1_errors.length) {
+    html += `<div class="p-4 rounded-xl border bg-amber-500/5 border-amber-500/25 space-y-3">
+      <h4 class="text-xs font-bold text-amber-500 uppercase tracking-wide">⚠️ Oʻzbekcha fikrlash tufayli yuzaga kelgan xatolar (L1 Transfer)</h4>
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">`;
+    rw.uzbek_l1_errors.forEach(e => {
+      html += `<div class="field p-3 rounded-lg border space-y-1" style="border-color:var(--line)">
+        <p class="text-rose-500 font-bold">❌ ${escapeHtml(e.error)} ➔ <span class="text-emerald-500">${escapeHtml(e.correction)}</span></p>
+        <p class="text-[11px]" style="color:var(--mut)">${escapeHtml(e.uzbek_reason)}</p>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  // C1 Vocabulary highlights
+  if (rw.c1_vocabulary && rw.c1_vocabulary.length) {
+    html += `<div class="space-y-2">
+      <h4 class="text-xs font-bold uppercase tracking-wider" style="color:var(--mut)">Foydalanilgan C1 Iboralar va Lugʻat</h4>
+      <div class="grid sm:grid-cols-3 gap-2.5 text-xs">`;
+    rw.c1_vocabulary.forEach(v => {
+      html += `<div class="field p-3 rounded-xl border space-y-1" style="border-color:var(--line)">
+        <p class="font-bold text-cyan-500">${escapeHtml(v.word)}</p>
+        <p class="text-[11px] font-medium" style="color:var(--wtx)">${escapeHtml(v.meaning)}</p>
+        ${v.example ? `<p class="text-[10px] italic" style="color:var(--mut)">"${escapeHtml(v.example)}"</p>` : ''}
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  if (!str) return "";
+  var div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
 {% endblock %}

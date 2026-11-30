@@ -1,61 +1,255 @@
 {% extends "base.html" %}
-{% block title %}Toʻliq imtihon — Levi{% endblock %}
+{% block title %}DTM CEFR Multilevel Mock Imtihoni — Levi{% endblock %}
 {% block content %}
-<div class="max-w-4xl mx-auto space-y-5">
+<div class="max-w-4xl mx-auto space-y-6">
 {% if not exam %}
   <section class="win">
-    <div class="wh"><span class="dot"></span><span class="dot"></span><span>TOʻLIQ IMTIHON</span></div>
-    <div class="p-5 space-y-4 text-sm">
-      <p>Haqiqiy imtihondagidek: <b>Reading, Listening, Writing va Speaking</b> ketma-ket topshiriladi, oxirida umumiy daraja hisoblanadi. Tartibini oʻzingiz tanlaysiz, testlarni ham.</p>
-      <ul class="list-disc ml-5 space-y-1" style="color:var(--mut)">
-        <li>Imtihon boshlangach, har skilldan bittadan test yoki topshiriq bajaring.</li>
-        <li>Skill ikki marta topshirilsa, oxirgi natija hisobga olinadi.</li>
-        <li>Umumiy ball toʻrt skillning oʻrtachasi. Natija taxminiy, rasmiy imtihon emas.</li>
-      </ul>
-      <form method="post" action="{{ url_for('exam.start') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" type="submit">IMTIHONNI BOSHLASH</button></form>
+    <div class="wh flex items-center justify-between">
+      <div class="flex items-center gap-2"><span class="dot"></span><span class="dot"></span><span class="font-bold tracking-wide">DTM CEFR MULTILEVEL MOCK IMTIHONI</span></div>
+      <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold uppercase">Rasmiy format</span>
+    </div>
+    <div class="p-6 space-y-5 text-sm">
+      <div class="flex items-start gap-3 p-4 rounded-xl border border-cyan-500/30 bg-cyan-950/20">
+        <span class="text-2xl">🎯</span>
+        <div>
+          <h3 class="font-bold text-white text-base">Haqiqiy DTM / Cambridge formati</h3>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            4 ta asosiy koʻnikma rasmiy ketma-ketlikda topshiriladi: <b>Listening ➔ Reading ➔ Writing ➔ Speaking</b>.
+            Har bir boʻlim 75 ballik shkala asosida hisoblanadi va umumiy CEFR darajangiz (B1, B2 yoki C1) aniqlanadi.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-4 gap-3 text-xs">
+        <div class="p-3 rounded-lg border border-white/10 bg-black/20 text-center">
+          <p class="text-[10px] text-slate-400 uppercase font-bold">1-Bosqich</p>
+          <p class="font-bold text-cyan-400 mt-1 text-sm">🎧 Listening</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">35 ta savol</p>
+        </div>
+        <div class="p-3 rounded-lg border border-white/10 bg-black/20 text-center">
+          <p class="text-[10px] text-slate-400 uppercase font-bold">2-Bosqich</p>
+          <p class="font-bold text-emerald-400 mt-1 text-sm">📖 Reading</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">35 ta savol</p>
+        </div>
+        <div class="p-3 rounded-lg border border-white/10 bg-black/20 text-center">
+          <p class="text-[10px] text-slate-400 uppercase font-bold">3-Bosqich</p>
+          <p class="font-bold text-amber-400 mt-1 text-sm">✍️ Writing</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Task 1 & Task 2</p>
+        </div>
+        <div class="p-3 rounded-lg border border-white/10 bg-black/20 text-center">
+          <p class="text-[10px] text-slate-400 uppercase font-bold">4-Bosqich</p>
+          <p class="font-bold text-purple-400 mt-1 text-sm">🎙️ Speaking</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Part 1, 2, 3</p>
+        </div>
+      </div>
+
+      <form method="post" action="{{ url_for('exam.start') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn w-full !py-3.5 !text-sm font-bold tracking-wider" style="background:linear-gradient(135deg, #06b6d4, #3b82f6);color:#fff;border-color:#0ea5e9;" type="submit">
+          🚀 TOʻLIQ IMTIHONNI BOSHLASH
+        </button>
+      </form>
     </div>
   </section>
+
   {% if history %}
-  <section class="win"><div class="wh"><span class="dot"></span><span>OLDINGI IMTIHONLAR</span></div>
-    <div class="overflow-x-auto"><table class="w-full text-xs">
-      <thead><tr class="text-left border-b-2 border-black"><th class="p-3">Sana</th><th class="p-3">Umumiy ball</th><th class="p-3">Daraja</th><th class="p-3"></th></tr></thead>
-      <tbody>{% for e in history %}<tr class="border-b border-black/20"><td class="p-3">{{ e.finished_at.strftime('%d.%m.%Y') }}</td><td class="p-3">{{ e.overall_score }}/75</td><td class="p-3 font-bold">{{ e.overall_level }}</td>
-        <td class="p-3"><a class="underline" href="{{ url_for('exam.detail', session_id=e.id) }}">Koʻrish</a></td></tr>{% endfor %}</tbody></table></div></section>
-  {% endif %}
-{% else %}
   <section class="win">
-    <div class="wh"><span class="dot"></span><span class="dot"></span><span>{{ 'IMTIHON NATIJASI' if exam.finished_at else 'IMTIHON DAVOM ETMOQDA' }}</span></div>
-    <div class="p-5">
-      {% if exam.finished_at %}
-        <p class="text-[11px]" style="color:var(--mut)">UMUMIY DARAJA</p>
-        <p class="hd text-6xl" style="color:var(--purt)">{{ exam.overall_level }}</p>
-        <p class="text-sm mt-2"><b>{{ exam.overall_score }} / 75</b> ball · {{ exam.finished_at.strftime('%d.%m.%Y') }}</p>
-        <p class="text-[11px] mt-3" style="color:var(--mut)">Taxminiy natija: Writing va Speaking AI baholaydi, Reading va Listening ballari oddiy chiziqli hisoblanadi.</p>
-      {% else %}
-        <p class="hd text-4xl">{{ done }} / 4</p><div class="bar mt-2"><i style="width:{{ done * 25 }}%"></i></div>
-        <p class="text-sm mt-3">Qolgan skillarni bajaring. Tugagach shu sahifaga qaytib, umumiy natijani koʻring.</p>
+    <div class="wh"><span class="dot"></span><span>OLDINGI IMTIHONLAR</span></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead>
+          <tr class="text-left border-b-2 border-black/30 text-slate-400">
+            <th class="p-3">Sana</th>
+            <th class="p-3">Umumiy ball</th>
+            <th class="p-3">CEFR Daraja</th>
+            <th class="p-3 text-right">Batafsil</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in history %}
+          <tr class="border-b border-black/20 hover:bg-white/5 transition-colors">
+            <td class="p-3">{{ e.finished_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td class="p-3 font-semibold">{{ e.overall_score }}/75</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold 
+                {% if e.overall_level == 'C1' %}bg-amber-500/20 text-amber-300 border border-amber-500/30
+                {% elif e.overall_level == 'B2' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30
+                {% else %}bg-cyan-500/20 text-cyan-300 border border-cyan-500/30{% endif %}">
+                {{ e.overall_level }}
+              </span>
+            </td>
+            <td class="p-3 text-right"><a class="underline text-cyan-400 hover:text-cyan-300" href="{{ url_for('exam.detail', session_id=e.id) }}">Koʻrish ➔</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+{% else %}
+
+  {% if exam.finished_at %}
+  <!-- DTM RASMIY SCORECARD -->
+  <section class="win border-2 border-cyan-500/40 shadow-xl shadow-cyan-950/30 overflow-hidden">
+    <div class="wh flex items-center justify-between" style="background:linear-gradient(90deg, rgba(6,182,212,0.2), rgba(59,130,246,0.2))">
+      <div class="flex items-center gap-2"><span class="dot"></span><span class="dot"></span><span class="font-bold tracking-wide">IMTIHON NATIJASI — DTM CEFR SCORECARD</span></div>
+      <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold uppercase">Muvaffaqiyatli yakunlandi</span>
+    </div>
+
+    <div class="p-6 space-y-6">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-white/10 text-center sm:text-left">
+        <div>
+          <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">Umumiy Yakuniy Daraja</span>
+          <div class="flex items-baseline gap-3 mt-1 justify-center sm:justify-start">
+            <h1 class="text-6xl font-black tracking-tight" style="color:var(--purt, #38bdf8)">{{ exam.overall_level }}</h1>
+            <span class="text-2xl font-bold text-slate-300"><b>{{ exam.overall_score }} / 75</b> <span class="text-sm font-normal text-slate-400">ball</span></span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">
+            Topshirilgan sana: <span class="text-slate-200 font-medium">{{ exam.finished_at.strftime('%d.%m.%Y, %H:%M') }}</span>
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2 w-full sm:w-auto">
+          <a class="btn !py-2.5 !px-4 text-xs font-bold flex items-center justify-center gap-2" style="background:linear-gradient(135deg, #0ea5e9, #2563eb);color:#fff;border-color:#0284c7;" href="{{ url_for('certificate.exam_certificate', session_id=exam.id) }}" target="_blank">
+            📜 RASMIY CEFR SERTIFIKATINI OLISH
+          </a>
+        </div>
+      </div>
+
+      <!-- CEFR SCALE BENCHMARK -->
+      <div>
+        <div class="flex justify-between text-[11px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">
+          <span>A2 (0-36)</span>
+          <span>B1 (37-50)</span>
+          <span>B2 (51-64)</span>
+          <span class="text-amber-400">C1 (65-75)</span>
+        </div>
+        <div class="h-3 w-full bg-slate-800 rounded-full overflow-hidden flex p-0.5 border border-white/10">
+          <div class="h-full rounded-full transition-all duration-1000" style="width: {{ [100, ((exam.overall_score / 75) * 100)|round]|min }}%; background: linear-gradient(90deg, #06b6d4, #10b981, #f59e0b);"></div>
+        </div>
+      </div>
+
+      <!-- DIAGNOSTIC INSIGHTS -->
+      {% if insights %}
+      <div class="p-4 rounded-xl border border-amber-500/30 bg-amber-950/20 space-y-2">
+        <div class="flex items-center gap-2 text-xs font-bold text-amber-300 uppercase tracking-wide">
+          <span>🔍</span> AI Diagnostik Tahlil & Yoʻl Xaritasi
+        </div>
+        <ul class="space-y-1.5 text-xs text-slate-300">
+          {% for ins in insights %}
+          <li class="flex items-start gap-2">
+            <span class="text-amber-400 mt-0.5">✦</span>
+            <span>{{ ins }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
       {% endif %}
     </div>
   </section>
-  <div class="grid sm:grid-cols-2 gap-5">
-    {% for key, label, endpoint in stages %}{% set r = results.get(key) %}
-    <section class="win">
-      <div class="wh"><span class="dot"></span><span>{{ label|upper }}</span><span class="ml-auto">{{ 'BAJARILDI' if r else 'KUTILMOQDA' }}</span></div>
-      <div class="p-4 text-sm space-y-2">
-        {% if r %}<p class="hd text-3xl">{{ r.level }}</p><p><b>{{ r.score }}/75</b> · {{ r.title }}</p><a class="underline text-xs" href="{{ r.url }}">Natijani koʻrish</a>
-        {% else %}<p style="color:var(--mut)">Hali topshirilmadi.</p><a class="btn !py-2 !text-xs" href="{{ url_for(endpoint) }}">{{ label|upper }} BOSHLASH</a>{% endif %}
+
+  {% else %}
+
+  <!-- PROGRESS TRACKER -->
+  <section class="win">
+    <div class="wh flex items-center justify-between">
+      <div class="flex items-center gap-2"><span class="dot"></span><span class="dot"></span><span class="font-bold tracking-wide">IMTIHON JARAYONI</span></div>
+      <span class="text-xs font-bold text-cyan-400">{{ done }} / 4 BOSQICH</span>
+    </div>
+    <div class="p-5 space-y-3">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-400">Jarayon: <b class="text-white">{{ (done * 25) }}%</b></span>
+        <span class="text-slate-400">Boshlangan vaqti: <b class="text-white">{{ exam.started_at.strftime('%H:%M, %d.%m.%Y') }}</b></span>
       </div>
-    </section>{% endfor %}
+      <div class="h-2.5 w-full bg-slate-800 rounded-full overflow-hidden border border-white/10">
+        <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-500" style="width: {{ done * 25 }}%"></div>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Rasmiy DTM tartibida barcha boʻlimlarni yakunlang. Boʻlimni tugatgach natijangiz avtomatik hisoblanadi.
+      </p>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- 4-SKILL DETAILED CARDS -->
+  <div class="grid sm:grid-cols-2 gap-4">
+    {% for key, label, endpoint in stages %}
+      {% set r = results.get(key) %}
+      <section class="win border {% if r %}border-emerald-500/40{% else %}border-white/10{% endif %} flex flex-col justify-between">
+        <div class="wh flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="dot"></span>
+            <span class="font-bold text-xs uppercase tracking-wide">
+              {% if key == 'listening' %}🎧{% elif key == 'reading' %}📖{% elif key == 'writing' %}✍️{% else %}🎙️{% endif %}
+              {{ label }}
+            </span>
+          </div>
+          {% if r %}
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">BAJARILDI</span>
+          {% else %}
+            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/50 text-slate-400 font-semibold">KUTILMOQDA</span>
+          {% endif %}
+        </div>
+
+        <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
+          {% if r %}
+            <div>
+              <div class="flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-white">{{ r.score }} <span class="text-xs font-normal text-slate-400">/ 75 ball</span></span>
+                <span class="px-2 py-0.5 rounded text-xs font-bold 
+                  {% if r.level == 'C1' %}bg-amber-500/20 text-amber-300 border border-amber-500/30
+                  {% elif r.level == 'B2' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30
+                  {% else %}bg-cyan-500/20 text-cyan-300 border border-cyan-500/30{% endif %}">
+                  {{ r.level }}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1 truncate" title="{{ r.title }}">{{ r.title }}</p>
+            </div>
+            <div class="pt-2 border-t border-white/10">
+              <a class="text-xs text-cyan-400 hover:text-cyan-300 underline font-medium inline-flex items-center gap-1" href="{{ r.url }}">
+                Natija va xatolar tahlili ➔
+              </a>
+            </div>
+          {% else %}
+            <div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Ushbu boʻlim hali topshirilmadi. Boshlash uchun quyidagi tugmani bosing.
+              </p>
+            </div>
+            <div class="pt-3">
+              <a class="btn w-full !py-2.5 !text-xs font-bold text-center block" href="{{ url_for(endpoint) }}">
+                👉 {{ label|upper }}NI BOSHLASH
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    {% endfor %}
   </div>
-  <div class="flex gap-3 flex-wrap">
-    {% if not exam.finished_at %}
-    <form method="post" action="{{ url_for('exam.cancel', session_id=exam.id) }}" onsubmit="return confirm('Imtihon bekor qilinadi. Davom etasizmi?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn w" type="submit">BEKOR QILISH</button></form>
-    {% else %}
-    <a class="btn" style="background:linear-gradient(135deg, #0ea5e9, #2563eb);color:#fff;border-color:#0284c7;font-weight:700;" href="{{ url_for('certificate.exam_certificate', session_id=exam.id) }}" target="_blank">📜 RASMIY SERTIFIKAT</a>
-    <form method="post" action="{{ url_for('exam.start') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" type="submit">YANA IMTIHON</button></form>
-    {% endif %}
-    <a class="btn w" href="{{ url_for('main.dashboard') }}">DASHBOARD</a>
+
+  <!-- ACTION BAR -->
+  <div class="flex items-center justify-between gap-3 flex-wrap pt-2">
+    <div>
+      {% if not exam.finished_at %}
+      <form method="post" action="{{ url_for('exam.cancel', session_id=exam.id) }}" onsubmit="return confirm('Haqiqatan ham imtihonni bekor qilmoqchimisiz? Topshirilgan natijalar profilingizda qoladi.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn w !text-xs !py-2.5 text-rose-400 border-rose-500/30 hover:border-rose-500" type="submit">✕ IMTIHONNI BEKOR QILISH</button>
+      </form>
+      {% else %}
+      <form method="post" action="{{ url_for('exam.start') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn !text-xs !py-2.5 font-bold" type="submit">🔄 YANGI IMTIHON TOPSHIRISH</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="flex gap-2">
+      <a class="btn w !text-xs !py-2.5" href="{{ url_for('main.dashboard') }}">DASHBOARD</a>
+      <a class="btn w !text-xs !py-2.5" href="{{ url_for('skills.profile') }}">PROFIL VA STATISTIKA</a>
+    </div>
   </div>
+
 {% endif %}
 </div>
 {% endblock %}

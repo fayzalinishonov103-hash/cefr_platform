@@ -18,7 +18,7 @@ from models import ExamSession, Attempt, Test, SkillResult
 
 bp = Blueprint("exam", __name__)
 
-STAGES = [("reading", "Reading", "reading.tests"), ("listening", "Listening", "listening.tests"),
+STAGES = [("listening", "Listening", "listening.tests"), ("reading", "Reading", "reading.tests"),
           ("writing", "Writing", "writing.tasks"), ("speaking", "Speaking", "speaking.tasks")]
 STARTS_PER_DAY = 5
 
@@ -50,6 +50,24 @@ def overall(results):
         return None, None
     avg = round(sum(results[k]["score"] for k, _, _ in STAGES) / len(STAGES), 1)
     return avg, scaled_to_level(avg)
+
+
+def exam_insights(results, overall_score, overall_level):
+    if not results:
+        return []
+    scores = {k: v.get("score", 0) for k, v in results.items() if isinstance(v, dict)}
+    if not scores:
+        return []
+    highest_skill = max(scores, key=scores.get)
+    lowest_skill = min(scores, key=scores.get)
+    insights = []
+    insights.append(f"Eng kuchli natijangiz: {highest_skill.capitalize()} ({scores[highest_skill]} ball).")
+    if overall_score and overall_score < 70:
+        gap = round(70 - overall_score, 1)
+        insights.append(f"C1 darajaga erishish uchun umumiy ballingizga yana {gap} ball yetishmayapti. Asosiy eʼtiborni {lowest_skill.capitalize()} ({scores[lowest_skill]} ball) ga qarating.")
+    elif overall_score and overall_score >= 70:
+        insights.append("Ajoyib natija! Siz CEFR C1 (IELTS 7.0–8.0 ekvivalent) ekspert darajasiga erishdingiz.")
+    return insights
 
 
 def open_session(user_id):
@@ -111,7 +129,8 @@ def detail(session_id):
             exam.finished_at, exam.overall_score, exam.overall_level, exam.results = security.now(), score, level, results
             db.session.commit()
     done = sum(1 for k, _, _ in STAGES if k in results)
-    return render_template("exam.html", exam=exam, results=results, stages=STAGES, done=done)
+    insights = exam_insights(results, exam.overall_score, exam.overall_level)
+    return render_template("exam.html", exam=exam, results=results, stages=STAGES, done=done, insights=insights)
 
 
 @bp.route("/exam/<int:session_id>/cancel", methods=["POST"])

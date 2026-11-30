@@ -127,13 +127,16 @@ def need(q, qtype, stats, last, lvl, now, rng):
     return score + rng.random() * 0.03, tags
 
 
-def build_set(user, skill, size, rng=None, now=None):
+def build_set(user, skill, size, rng=None, now=None, qtype=None):
     """-> list of (Question, QuestionGroup, Part, Test, tags) built around the best part(s), or [] when the bank is empty."""
     rng, now = rng or random.Random(), now or security.now()
     skills = SKILLS if skill == "any" else (skill,)
-    rows = (db.session.query(Question, QuestionGroup, Part, Test)
-            .join(QuestionGroup, QuestionGroup.id == Question.group_id).join(Part, Part.id == QuestionGroup.part_id)
-            .join(Test, Test.id == Part.test_id).filter(Test.is_active.is_(True), Test.skill.in_(skills)).all())
+    q = (db.session.query(Question, QuestionGroup, Part, Test)
+         .join(QuestionGroup, QuestionGroup.id == Question.group_id).join(Part, Part.id == QuestionGroup.part_id)
+         .join(Test, Test.id == Part.test_id).filter(Test.is_active.is_(True), Test.skill.in_(skills)))
+    if qtype:
+        q = q.filter(QuestionGroup.qtype == qtype)
+    rows = q.all()
     if not rows:
         return []
     events = history(user.id)
@@ -170,8 +173,8 @@ def card(q, group, part, test, tags):
             "bits": q.text.split("___") if group.qtype == "gap_fill" and "___" in (q.text or "") else None}
 
 
-def _issue(user, kind, skill, size, day=None, rng=None):
-    picked = build_set(user, skill, size, rng)
+def _issue(user, kind, skill, size, day=None, rng=None, qtype=None):
+    picked = build_set(user, skill, size, rng, qtype=qtype)
     if not picked:
         return None
     ps = PracticeSet(user_id=user.id, kind=kind, skill=skill, day=day, question_ids=[q.id for q, *_ in picked],

@@ -1,5 +1,5 @@
 """Skills profile (Reading + Writing side by side, overall CEFR, growth chart) and weak-area analysis."""
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, redirect, url_for, flash
 from flask_login import login_required, current_user
 
 from cefr import scaled_to_level
@@ -100,4 +100,22 @@ def weak_areas(user, skill="reading"):
 @bp.route("/profile")
 @login_required
 def profile():
-    return render_template("profile.html", p=skills_profile(current_user), w=weak_areas(current_user))
+    return render_template("profile.html", p=skills_profile(current_user), w=weak_areas(current_user, "reading"),
+                           w_listening=weak_areas(current_user, "listening"))
+
+
+@bp.route("/skills/drill/<skill>/<qtype>")
+@login_required
+def drill(skill, qtype):
+    from smart import _issue
+    if skill not in ("reading", "listening"):
+        flash("Notoʻgʻri skill tanlandi.", "error")
+        return redirect(url_for("skills.profile"))
+    ps = _issue(current_user, kind="drill", skill=skill, size=5, qtype=qtype)
+    if not ps:
+        label = QTYPE_LABELS.get(qtype, qtype)
+        flash(f"{label} turi boʻyicha hozircha yetarli savol topilmadi.", "error")
+        return redirect(url_for("skills.profile"))
+    label = QTYPE_LABELS.get(qtype, qtype)
+    flash(f"🎯 {label} boʻyicha maqsadli mashq boshlandi!", "ok")
+    return redirect(url_for("smart.session", set_id=ps.id))

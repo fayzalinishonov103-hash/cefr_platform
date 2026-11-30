@@ -52,24 +52,118 @@
     </div>
   </section>
 
+  <!-- DIAGNOSTIK ZAIF NUQTALAR HEATMAP VA MAQSADLI MASHQLAR -->
   <section class="lg:col-span-12 win">
-    <div class="wh"><span class="dot"></span><span>ZAIF JOYLAR TAHLILI (READING)</span></div>
-    <div class="p-5 space-y-5 text-sm">
-    {% if w.attempts == 0 %}
-      <p style="color:var(--mut)">Tahlil uchun kamida bitta Reading testini topshiring.</p>
-    {% else %}
-      {% if w.insights %}<ul class="list-disc ml-5 space-y-1 font-bold">{% for i in w.insights %}<li>{{ i }}</li>{% endfor %}</ul>
-      {% else %}<p style="color:var(--mut)">Hozircha aniq zaif joy koʻrinmayapti (yoki savollar soni kam). Koʻproq test topshirsangiz tahlil aniqlashadi.</p>{% endif %}
-      <div class="grid md:grid-cols-2 gap-6">
-        <div><p class="font-bold mb-2">Savol turi boʻyicha (xato %)</p>
-          {% for t in w.types %}<div class="mb-2"><div class="flex justify-between"><span>{{ t.label }}</span><span>{{ t.wrong_pct }}% · {{ t.total - t.ok }}/{{ t.total }}</span></div>
-            <div class="bar mt-1"><i style="width:{{ t.wrong_pct }}%"></i></div></div>{% endfor %}</div>
-        <div><p class="font-bold mb-2">Savol darajasi boʻyicha (xato %)</p>
-          {% for l in w.levels %}<div class="mb-2"><div class="flex justify-between"><span>{{ l.label }}</span><span>{{ l.wrong_pct }}% · {{ l.total - l.ok }}/{{ l.total }}</span></div>
-            <div class="bar mt-1"><i style="width:{{ l.wrong_pct }}%"></i></div></div>{% endfor %}</div>
+    <div class="wh flex items-center justify-between">
+      <div class="flex items-center gap-2"><span class="dot"></span><span class="dot"></span><span class="font-bold tracking-wide">DIAGNOSTIK ZAIF NUQTALAR HEATMAP VA MAQSADLI MASHQLAR</span></div>
+      <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-bold uppercase">1-Click Mashq</span>
+    </div>
+
+    <div class="p-5 space-y-6">
+      <p class="text-xs text-slate-300">
+        AI tizim har bir savol turi va daraja boʻyicha xatolaringizni doimiy kuzatib boradi. 
+        Zaif nuqtangizni koʻrsangiz, <b>"🎯 Mashq qilish"</b> tugmasi orqali aynan shu turdagi savollardan iborat maqsadli testni bir zumda boshlashingiz mumkin.
+      </p>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- READING WEAK AREAS -->
+        <div class="p-4 rounded-xl border border-white/10 bg-black/20 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2">
+            <h3 class="font-bold text-sm text-cyan-300 flex items-center gap-2">📖 Reading Zaif Nuqtalar</h3>
+            <span class="text-[11px] text-slate-400">{{ w.attempts }} ta urinish</span>
+          </div>
+
+          {% if w.attempts == 0 %}
+            <div class="py-6 text-center space-y-2">
+              <p class="text-xs text-slate-400">Hali Reading testi topshirilmagan.</p>
+              <a class="btn !py-1.5 !text-xs" href="{{ url_for('reading.tests') }}">Reading testini boshlash</a>
+            </div>
+          {% else %}
+            {% if w.insights %}
+              <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 space-y-1">
+                {% for ins in w.insights %}<p>✦ {{ ins }}</p>{% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="space-y-3">
+              <p class="text-xs font-bold text-slate-300 uppercase tracking-wide">Savol turlari matritsasi:</p>
+              {% for t in w.types %}
+                <div class="p-2.5 rounded-lg border border-white/5 bg-white/[0.02] flex items-center justify-between gap-3">
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-medium truncate text-slate-200">{{ t.label }}</span>
+                      <span class="text-[11px] font-bold 
+                        {% if t.wrong_pct >= 50 %}text-rose-400
+                        {% elif t.wrong_pct >= 25 %}text-amber-400
+                        {% else %}text-emerald-400{% endif %}">
+                        {{ t.wrong_pct }}% xato ({{ t.total - t.ok }}/{{ t.total }})
+                      </span>
+                    </div>
+                    <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full transition-all" 
+                        style="width: {{ t.wrong_pct }}%; background: {% if t.wrong_pct >= 50 %}#f43f5e{% elif t.wrong_pct >= 25 %}#f59e0b{% else %}#10b981{% endif %};"></div>
+                    </div>
+                  </div>
+                  <a class="btn !py-1 !px-2.5 !text-[11px] whitespace-nowrap shrink-0" 
+                     href="{{ url_for('skills.drill', skill='reading', qtype=t.key) }}" 
+                     title="Aynan {{ t.label }} turidagi savollardan test ishlash">
+                    🎯 Mashq
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- LISTENING WEAK AREAS -->
+        <div class="p-4 rounded-xl border border-white/10 bg-black/20 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2">
+            <h3 class="font-bold text-sm text-purple-300 flex items-center gap-2">🎧 Listening Zaif Nuqtalar</h3>
+            <span class="text-[11px] text-slate-400">{{ w_listening.attempts }} ta urinish</span>
+          </div>
+
+          {% if w_listening.attempts == 0 %}
+            <div class="py-6 text-center space-y-2">
+              <p class="text-xs text-slate-400">Hali Listening testi topshirilmagan.</p>
+              <a class="btn !py-1.5 !text-xs" href="{{ url_for('listening.tests') }}">Listening testini boshlash</a>
+            </div>
+          {% else %}
+            {% if w_listening.insights %}
+              <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 space-y-1">
+                {% for ins in w_listening.insights %}<p>✦ {{ ins }}</p>{% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="space-y-3">
+              <p class="text-xs font-bold text-slate-300 uppercase tracking-wide">Savol turlari matritsasi:</p>
+              {% for t in w_listening.types %}
+                <div class="p-2.5 rounded-lg border border-white/5 bg-white/[0.02] flex items-center justify-between gap-3">
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-medium truncate text-slate-200">{{ t.label }}</span>
+                      <span class="text-[11px] font-bold 
+                        {% if t.wrong_pct >= 50 %}text-rose-400
+                        {% elif t.wrong_pct >= 25 %}text-amber-400
+                        {% else %}text-emerald-400{% endif %}">
+                        {{ t.wrong_pct }}% xato ({{ t.total - t.ok }}/{{ t.total }})
+                      </span>
+                    </div>
+                    <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full transition-all" 
+                        style="width: {{ t.wrong_pct }}%; background: {% if t.wrong_pct >= 50 %}#f43f5e{% elif t.wrong_pct >= 25 %}#f59e0b{% else %}#10b981{% endif %};"></div>
+                    </div>
+                  </div>
+                  <a class="btn !py-1 !px-2.5 !text-[11px] whitespace-nowrap shrink-0" 
+                     href="{{ url_for('skills.drill', skill='listening', qtype=t.key) }}" 
+                     title="Aynan {{ t.label }} turidagi savollardan test ishlash">
+                    🎯 Mashq
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
       </div>
-      <p class="text-[11px]" style="color:var(--mut)">Oxirgi {{ w.attempts }} ta urinish asosida. Kamida {{ 3 }} ta savol boʻlgandagina xulosa chiqariladi.</p>
-    {% endif %}
     </div>
   </section>
 </div>

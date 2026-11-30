@@ -1,0 +1,67 @@
+<!-- Rendered C1 Rewrite Card -->
+{% if rw.coach_tip %}
+<div class="p-4 rounded-xl field border" style="border-color:var(--line)">
+  <div class="flex items-center gap-2 text-cyan-500 font-bold text-xs mb-1">
+    <span>💡</span> <span>EKSPERT MASLAHATI (COACH TIP)</span>
+  </div>
+  <p class="text-sm leading-relaxed" style="color:var(--wtx)">{{ rw.coach_tip }}</p>
+</div>
+{% endif %}
+
+<div class="p-5 rounded-xl border bg-cyan-500/5 border-cyan-500/20 space-y-3">
+  <div class="flex items-center justify-between">
+    <span class="text-xs font-bold text-cyan-500 uppercase tracking-wide">🏆 TOʻLIQ C1 AKADEMIK INSHO</span>
+    <button type="button" class="btn !py-1 !px-2.5 text-xs font-bold" onclick="navigator.clipboard.writeText({{ rw.upgraded_full_text|tojson }}); alert('Nusxa olindi!');">
+      📋 Nusxa olish
+    </button>
+  </div>
+  <div class="read text-sm leading-relaxed whitespace-pre-line" style="color:var(--wtx)">{{ rw.upgraded_full_text }}</div>
+</div>
+
+{% if rw.sentences %}
+<div class="space-y-3">
+  <h4 class="text-xs font-bold uppercase tracking-wider" style="color:var(--mut)">Jumla-ma-jumla taqqoslash (Before & After)</h4>
+  <div class="space-y-2.5">
+    {% for s in rw.sentences %}
+    <div class="field p-3.5 rounded-xl border space-y-1.5" style="border-color:var(--line)">
+      <div class="text-xs text-rose-500 line-through opacity-80">🔴 {{ s.original }}</div>
+      <div class="text-sm font-medium text-emerald-500">🟢 {{ s.c1_version }}</div>
+      {% if s.key_change %}
+      <div class="text-[11px] pt-1 border-t" style="border-color:var(--line); color:var(--mut)"><b>Tahlil:</b> {{ s.key_change }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if rw.uzbek_l1_errors %}
+<div class="p-4 rounded-xl border bg-amber-500/5 border-amber-500/25 space-y-3">
+  <h4 class="text-xs font-bold text-amber-500 uppercase tracking-wide">⚠️ Oʻzbekcha fikrlash tufayli yuzaga kelgan xatolar (L1 Transfer)</h4>
+  <div class="grid sm:grid-cols-2 gap-3 text-xs">
+    {% for e in rw.uzbek_l1_errors %}
+    <div class="field p-3 rounded-lg border space-y-1" style="border-color:var(--line)">
+      <p class="text-rose-500 font-bold">❌ {{ e.error }} ➔ <span class="text-emerald-500">{{ e.correction }}</span></p>
+      <p class="text-[11px]" style="color:var(--mut)">{{ e.uzbek_reason }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if rw.c1_vocabulary %}
+<div class="space-y-2">
+  <h4 class="text-xs font-bold uppercase tracking-wider" style="color:var(--mut)">Foydalanilgan C1 Iboralar va Lugʻat</h4>
+  <div class="grid sm:grid-cols-3 gap-2.5 text-xs">
+    {% for v in rw.c1_vocabulary %}
+    <div class="field p-3 rounded-xl border space-y-1" style="border-color:var(--line)">
+      <p class="font-bold text-cyan-500">{{ v.word }}</p>
+      <p class="text-[11px] font-medium" style="color:var(--wtx)">{{ v.meaning }}</p>
+      {% if v.example %}
+      <p class="text-[10px] italic" style="color:var(--mut)">"{{ v.example }}"</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

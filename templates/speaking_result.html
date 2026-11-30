@@ -53,5 +53,54 @@
     <div class="wh"><span class="dot"></span><span>JAVOBINGIZ MATNI (TRANSKRIPT)</span></div>
     <div class="p-5 read whitespace-pre-line">{{ f.text }}</div>
   </section>
+
+  {% if model_answer %}
+  <section class="lg:col-span-12 win">
+    <div class="wh flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="dot !bg-emerald-400"></span><span class="dot !bg-cyan-400"></span>
+        <span>🌟 C1 IDEAL NAMUNAVIY JAVOB (CAMBRIDGE BAND 8.5)</span>
+      </div>
+      <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 uppercase font-mono font-bold">Native C1 Fluency</span>
+    </div>
+    <div class="p-5 space-y-4">
+      <div class="field p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3" style="border-color:var(--line)">
+        <div>
+          <span class="text-xs font-bold text-emerald-500">🎧 HD AUDIO NAMUNA (Examiner David ovozida)</span>
+          <p class="text-xs mt-0.5" style="color:var(--mut)">Britancha tabiiy intonatsiya va pauzalar bilan qanday gapirish kerakligini tinglang.</p>
+        </div>
+        <audio controls class="h-9 rounded-lg" style="accent-color:var(--lime)">
+          <source src="{{ url_for('static', filename='audio/examiner/model_' ~ f.prompt_id ~ '.mp3') }}" type="audio/mpeg">
+        </audio>
+      </div>
+
+      <div class="p-5 rounded-xl border bg-emerald-500/5 border-emerald-500/20 space-y-2">
+        <span class="text-xs font-bold text-emerald-500 uppercase tracking-wide">Namunaviy nutq matni:</span>
+        <p class="read text-sm leading-relaxed" style="color:var(--wtx)">{{ model_answer.text }}</p>
+      </div>
+
+      {% if model_answer.collocations %}
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider" style="color:var(--mut)">Tavsiya etiladigan C1 Iboralar (High-scoring Collocations)</h4>
+        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs">
+          {% for c in model_answer.collocations %}
+          <div class="field p-3 rounded-xl border space-y-0.5" style="border-color:var(--line)">
+            <p class="font-bold text-cyan-500">{{ c.phrase }}</p>
+            <p class="text-[11px]" style="color:var(--mut)">{{ c.uz }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if model_answer.structure %}
+      <div class="p-3.5 rounded-xl field border text-xs" style="border-color:var(--line)">
+        <span class="font-bold text-indigo-400">Grammatik struktura siri:</span>
+        <span style="color:var(--wtx)">{{ model_answer.structure }}</span>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

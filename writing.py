@@ -10,7 +10,7 @@ import logging
 import os
 from datetime import datetime, timedelta, timezone
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, current_app, jsonify
 from flask_login import login_required, current_user
 
 from ai_hint import NoApiKey
@@ -46,6 +46,24 @@ Return ONE JSON object:
 RULES: comments, strengths, explanations and next_steps are in Uzbek (Latin script), short and concrete (max 25 words each).
 "original" must be copied EXACTLY from the essay (a short fragment); "correction" is in English. At most 6 real errors.
 Set on_topic to false if the text does not answer the task or is not written in English."""
+
+REWRITE_SYSTEM = """You are a Cambridge CEFR C1/C2 master writing examiner and stylistic coach.
+Take the student's essay and elevate it to Band 8.0 - 8.5 (CEFR C1+ standard) while preserving their original meaning, arguments, and voice.
+Return ONE JSON object:
+{
+  "c1_version": "Full rewritten essay at C1 level with sophisticated grammar, cohesion markers, and academic vocabulary.",
+  "upgrades": [
+    {"original": "short phrase from original", "upgraded": "C1 level alternative", "reason": "Explanation in Uzbek of why this upgrade enhances the band score"}
+  ],
+  "grammar_boosts": [
+    {"original": "original sentence", "upgraded": "complex/inversion/c1 structure", "structure_type": "Conditional / Inversion / Cleft sentence / Passive / Participle clause", "explanation": "Explanation in Uzbek"}
+  ],
+  "examiner_verdict": "Short motivational summary in Uzbek on how following these C1 patterns will lift their score to 65+ (B2/C1)."
+}
+RULES:
+- "upgrades" should contain 4 to 8 of the most impactful lexical/collocation improvements.
+- "grammar_boosts" should demonstrate 2 to 4 sentence transformations (e.g., turning simple sentences into complex or inverted structures).
+- explanations and examiner_verdict must be in natural Uzbek (Latin script)."""
 
 
 def ask_grader(system: str, user: str) -> str:
@@ -179,6 +197,41 @@ def result(result_id):
         abort(404)
     return render_template("writing_result.html", r=item, f=item.feedback, g=item.feedback["grade"],
                            labels=TASK_LABELS)
+
+
+@bp.route("/writing/result/<int:result_id>/rewrite-c1", methods=["POST"])
+@login_required
+def rewrite_c1(result_id):
+    item = db.session.get(SkillResult, result_id)
+    if item is None or item.user_id != current_user.id or item.skill != "writing":
+        abort(404)
+
+    feedback = dict(item.feedback or {})
+    if feedback.get("c1_rewrite"):
+        return jsonify(ok=True, data=feedback["c1_rewrite"])
+
+    text = feedback.get("text", "").strip()
+    words = len(text.split())
+    if words < 15:
+        return jsonify(error="Insho tahlil uchun juda qisqa."), 400
+
+    user_msg = f"<text>\n{text}\n</text>"
+    try:
+        reply = ask_grader(C1_SYSTEM, user_msg)
+    except NoApiKey:
+        return jsonify(error="AI xizmati hozir ulanmagan. Iltimos administrator bilan bogʻlaning."), 503
+    except Exception:
+        log.exception("C1 rewrite failed")
+        return jsonify(error="AI hozir javob bermadi. Iltimos qayta urinib koʻring."), 502
+
+    data = parse_json(reply)
+    if not data or not data.get("upgraded_full_text"):
+        return jsonify(error="AI tahlilida xatolik yuz berdi. Qayta urinib koʻring."), 502
+
+    feedback["c1_rewrite"] = data
+    item.feedback = feedback
+    db.session.commit()
+    return jsonify(ok=True, data=data)
 
 
 C1_SYSTEM = """You are an expert CEFR C1/C2 English Stylistics and Academic Writing Coach with specialized expertise in Uzbek language transfer (L1 Uzbek interference).
