@@ -34,8 +34,8 @@ def login(c, email="aziz@cefr.uz", password="pass123"):
 
 
 def test_speaking_c1_model_answers_exist():
-    # Verify model answers and audio for all prompts 1 to 12
-    for pid in range(1, 13):
+    # Verify model answers and audio for all prompts 1 to 20
+    for pid in range(1, 21):
         ans = get_model_answer(pid)
         assert ans is not None
         assert "text" in ans and len(ans["text"]) > 50
@@ -45,7 +45,7 @@ def test_speaking_c1_model_answers_exist():
 
 
 def test_listening_mock_audio_files_exist():
-    for test_idx in (1, 2):
+    for test_idx in (1, 2, 3, 4):
         for part_idx in range(1, 5):
             path = os.path.join("static", "audio", "listening", f"test{test_idx}_p{part_idx}.mp3")
             assert os.path.exists(path)

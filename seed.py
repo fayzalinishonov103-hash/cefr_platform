@@ -129,14 +129,14 @@ WRITING = [
 
 
 def seed_writing():
-    if WritingPrompt.query.count():
-        print("Writing prompts already exist - nothing to do.")
-        return
+    added = 0
     for task_type, title, lo, hi, minutes, prompt in WRITING:
-        db.session.add(WritingPrompt(task_type=task_type, title=title, prompt=prompt,
-                                     min_words=lo, max_words=hi, minutes=minutes))
+        if not WritingPrompt.query.filter_by(title=title).first():
+            db.session.add(WritingPrompt(task_type=task_type, title=title, prompt=prompt,
+                                         min_words=lo, max_words=hi, minutes=minutes))
+            added += 1
     db.session.commit()
-    print(f"{len(WRITING)} writing prompts added.")
+    print(f"{added} writing prompts added.")
 
 
 LISTENING_TITLE = "Listening demo test (audio kerak)"
@@ -190,13 +190,13 @@ SPEAKING = [
 
 
 def seed_speaking():
-    if SpeakingPrompt.query.count():
-        print("Speaking prompts already exist - nothing to do.")
-        return
+    added = 0
     for part, title, think, speak, prompt in SPEAKING:
-        db.session.add(SpeakingPrompt(part=part, title=title, think_seconds=think, speak_seconds=speak, prompt=prompt))
+        if not SpeakingPrompt.query.filter_by(title=title).first():
+            db.session.add(SpeakingPrompt(part=part, title=title, think_seconds=think, speak_seconds=speak, prompt=prompt))
+            added += 1
     db.session.commit()
-    print(f"{len(SPEAKING)} speaking prompts added.")
+    print(f"{added} speaking prompts added.")
 
 
 def seed_mock_test_2():
@@ -389,3 +389,8 @@ if __name__ == "__main__":
             seed_all_mocks()
         except Exception as e:
             print("seed_all_mocks error:", e)
+        try:
+            from seed_extra import seed_all_extra
+            seed_all_extra()
+        except Exception as e:
+            print("seed_extra error:", e)
