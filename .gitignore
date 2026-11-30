@@ -11,4 +11,5 @@ __pycache__/
 static/audio/*
 !static/audio/dictation/
 !static/audio/examiner/
+!static/audio/listening/
 static/maps/

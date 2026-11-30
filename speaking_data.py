@@ -71,6 +71,14 @@ MODEL_ANSWERS = {
 
 
 def get_model_answer(prompt_id: int):
+    try:
+        from mock_tests_data import NEW_SPEAKING_C1_MODELS
+        if int(prompt_id) in NEW_SPEAKING_C1_MODELS:
+            res = dict(NEW_SPEAKING_C1_MODELS[int(prompt_id)])
+            res["audio_file"] = f"/static/audio/examiner/model_{prompt_id}.mp3"
+            return res
+    except Exception:
+        pass
     ans = MODEL_ANSWERS.get(int(prompt_id))
     if ans:
         res = dict(ans)

@@ -34,14 +34,22 @@ def login(c, email="aziz@cefr.uz", password="pass123"):
 
 
 def test_speaking_c1_model_answers_exist():
-    # Verify model answers for prompts 1 to 6
-    for pid in range(1, 7):
+    # Verify model answers and audio for all prompts 1 to 12
+    for pid in range(1, 13):
         ans = get_model_answer(pid)
         assert ans is not None
         assert "text" in ans and len(ans["text"]) > 50
         assert "collocations" in ans and len(ans["collocations"]) >= 3
         assert "audio_file" in ans
         assert os.path.exists(os.path.join("static", "audio", "examiner", f"model_{pid}.mp3"))
+
+
+def test_listening_mock_audio_files_exist():
+    for test_idx in (1, 2):
+        for part_idx in range(1, 5):
+            path = os.path.join("static", "audio", "listening", f"test{test_idx}_p{part_idx}.mp3")
+            assert os.path.exists(path)
+            assert os.path.getsize(path) > 10000
 
 
 def test_exam_insights_calculation():

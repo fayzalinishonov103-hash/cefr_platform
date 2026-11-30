@@ -384,3 +384,8 @@ if __name__ == "__main__":
         seed_writing()
         seed_listening()
         seed_speaking()
+        try:
+            from seed_mocks import seed_all_mocks
+            seed_all_mocks()
+        except Exception as e:
+            print("seed_all_mocks error:", e)
