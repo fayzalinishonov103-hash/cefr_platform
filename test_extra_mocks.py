@@ -14,6 +14,9 @@ from mock_tests_extra import (
     LISTENING_MOCK_3_PARTS, LISTENING_MOCK_4_PARTS,
     EXTRA_WRITING_PROMPTS, EXTRA_SPEAKING_PROMPTS, EXTRA_SPEAKING_C1_MODELS
 )
+from mock_tests_listening_56 import (
+    LISTENING_MOCK_5_PARTS, LISTENING_MOCK_6_PARTS
+)
 from speaking_data import get_model_answer
 
 
@@ -54,6 +57,8 @@ def test_reading_mock_structure_35_questions(name, parts):
     ("Listening 2", LISTENING_MOCK_2_PARTS),
     ("Listening 3", LISTENING_MOCK_3_PARTS),
     ("Listening 4", LISTENING_MOCK_4_PARTS),
+    ("Listening 5", LISTENING_MOCK_5_PARTS),
+    ("Listening 6", LISTENING_MOCK_6_PARTS),
 ])
 def test_listening_mock_structure_35_questions(name, parts):
     assert len(parts) == 4, f"{name} must have 4 parts"
@@ -137,16 +142,18 @@ def test_seed_all_idempotent(tmp_path):
         for title, parts, prefix in [
             ("CEFR Listening Mock Test 3 (Multilevel)", LISTENING_MOCK_3_PARTS, "test3"),
             ("CEFR Listening Mock Test 4 (Multilevel)", LISTENING_MOCK_4_PARTS, "test4"),
+            ("CEFR Listening Mock Test 5 (Multilevel)", LISTENING_MOCK_5_PARTS, "test5"),
+            ("CEFR Listening Mock Test 6 (Multilevel)", LISTENING_MOCK_6_PARTS, "test6"),
         ]:
             seed_extra.seed_listening_test(title, parts, prefix)
         seed_extra.seed_extra_writing()
         seed_extra.seed_extra_speaking()
 
         assert Test.query.filter_by(skill="reading", is_active=True).count() == 8
-        assert Test.query.filter_by(skill="listening", is_active=True).count() == 4
+        assert Test.query.filter_by(skill="listening", is_active=True).count() == 6
         assert WritingPrompt.query.count() == 20
         assert SpeakingPrompt.query.count() == 20
-        assert Question.query.count() == 12 * 35  # 8 reading + 4 listening = 420 questions
+        assert Question.query.count() == 14 * 35  # 8 reading + 6 listening = 490 questions
 
 
 def test_all_primary_routes_render_cleanly(tmp_path):

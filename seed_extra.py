@@ -7,6 +7,9 @@ from mock_tests_extra import (
     LISTENING_MOCK_3_PARTS, LISTENING_MOCK_4_PARTS,
     EXTRA_WRITING_PROMPTS, EXTRA_SPEAKING_PROMPTS
 )
+from mock_tests_listening_56 import (
+    LISTENING_MOCK_5_PARTS, LISTENING_MOCK_6_PARTS
+)
 
 
 def seed_reading_test(title, parts_data):
@@ -92,9 +95,11 @@ def seed_all_extra():
         seed_reading_test("CEFR Reading Mock Test 7 (Multilevel)", READING_MOCK_7_PARTS)
         seed_reading_test("CEFR Reading Mock Test 8 (Multilevel)", READING_MOCK_8_PARTS)
 
-        print("\n🎧 Listening Mocks 3-4:")
+        print("\n🎧 Listening Mocks 3-6:")
         seed_listening_test("CEFR Listening Mock Test 3 (Multilevel)", LISTENING_MOCK_3_PARTS, "test3")
         seed_listening_test("CEFR Listening Mock Test 4 (Multilevel)", LISTENING_MOCK_4_PARTS, "test4")
+        seed_listening_test("CEFR Listening Mock Test 5 (Multilevel)", LISTENING_MOCK_5_PARTS, "test5")
+        seed_listening_test("CEFR Listening Mock Test 6 (Multilevel)", LISTENING_MOCK_6_PARTS, "test6")
 
         print("\n✍️  Extra Writing Prompts:")
         seed_extra_writing()

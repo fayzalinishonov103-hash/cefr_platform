@@ -45,7 +45,7 @@ def test_speaking_c1_model_answers_exist():
 
 
 def test_listening_mock_audio_files_exist():
-    for test_idx in (1, 2, 3, 4):
+    for test_idx in (1, 2, 3, 4, 5, 6):
         for part_idx in range(1, 5):
             path = os.path.join("static", "audio", "listening", f"test{test_idx}_p{part_idx}.mp3")
             assert os.path.exists(path)
