@@ -41,18 +41,12 @@ TF_WORDS = {"true": "true", "t": "true", "false": "false", "f": "false",
 
 
 def ask_json(system: str, user: str) -> str:
-    """One OpenAI call that must return a JSON object. Raises NoApiKey without a key."""
-    key = os.environ.get("OPENAI_API_KEY")
-    if not key:
-        raise NoApiKey()
-    from openai import OpenAI
-    client = OpenAI(api_key=key, timeout=150.0, max_retries=1)
-    resp = client.chat.completions.create(
-        model=os.environ.get("OPENAI_IMPORT_MODEL", "gpt-4o-mini"),
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        response_format={"type": "json_object"}, max_tokens=12000, temperature=0,
+    """One LLM call returning a JSON object (OpenAI -> Groq -> Gemini -> OpenRouter)."""
+    from ai_provider import chat_completion
+    return chat_completion(
+        system, user, json_mode=True, max_tokens=12000, temperature=0.0,
+        timeout=150.0, openai_model_env="OPENAI_IMPORT_MODEL",
     )
-    return resp.choices[0].message.content or ""
 
 
 def parse_json(text: str):

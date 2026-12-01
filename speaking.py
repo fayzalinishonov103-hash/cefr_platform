@@ -76,15 +76,9 @@ Set on_topic to false if the answer does not respond to the task or is not in En
 
 
 def transcribe(data: bytes, filename: str) -> str:
-    """Speech-to-text. Raises NoApiKey when no key is configured."""
-    key = os.environ.get("OPENAI_API_KEY")
-    if not key:
-        raise NoApiKey()
-    from openai import OpenAI
-    client = OpenAI(api_key=key, timeout=60.0, max_retries=1)
-    resp = client.audio.transcriptions.create(
-        model=os.environ.get("OPENAI_TRANSCRIBE_MODEL", "whisper-1"), file=(filename, data), language="en")
-    return (getattr(resp, "text", "") or "").strip()
+    """Speech-to-text (OpenAI Whisper -> free Groq Whisper fallback)."""
+    from ai_provider import transcribe_audio
+    return transcribe_audio(data, filename, timeout=60.0)
 
 
 def min_words_for(prompt) -> int:

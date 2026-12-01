@@ -122,14 +122,9 @@ def _chunks(text, limit=TTS_CHUNK):
 
 
 def openai_tts(voice: str, text: str) -> bytes:
-    key = os.environ.get("OPENAI_API_KEY")
-    if not key:
-        raise NoApiKey()
-    from openai import OpenAI
-    client = OpenAI(api_key=key, timeout=90.0, max_retries=1)
-    resp = client.audio.speech.create(model=os.environ.get("OPENAI_TTS_MODEL", "tts-1"), voice=voice,
-                                      input=text, response_format="mp3")
-    return resp.content
+    """Synthesize MP3 speech using OpenAI TTS with automatic free Edge-TTS fallback."""
+    from ai_provider import synthesize_tts
+    return synthesize_tts(voice, text)
 
 
 def synthesize(transcript: str, tts=None) -> bytes:

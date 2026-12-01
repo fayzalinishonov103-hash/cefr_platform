@@ -67,18 +67,12 @@ RULES:
 
 
 def ask_grader(system: str, user: str) -> str:
-    """One OpenAI call returning a JSON object. Raises NoApiKey when no key is configured."""
-    key = os.environ.get("OPENAI_API_KEY")
-    if not key:
-        raise NoApiKey()
-    from openai import OpenAI
-    client = OpenAI(api_key=key, timeout=45.0, max_retries=1)
-    resp = client.chat.completions.create(
-        model=os.environ.get("OPENAI_WRITING_MODEL", "gpt-4o-mini"),
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        response_format={"type": "json_object"}, max_tokens=1800, temperature=0.2,
+    """One LLM call returning a JSON object (OpenAI -> Groq -> Gemini -> OpenRouter)."""
+    from ai_provider import chat_completion
+    return chat_completion(
+        system, user, json_mode=True, max_tokens=1800, temperature=0.2,
+        timeout=45.0, openai_model_env="OPENAI_WRITING_MODEL",
     )
-    return resp.choices[0].message.content or ""
 
 
 def _s(value) -> str:

@@ -36,23 +36,12 @@ FALLBACK = ("Bu savol uchun javob matnning aniq bir joyida. Savoldagi kalit soʻ
             "va oʻsha jumlani sekin qayta oʻqing. Qiyin soʻz boʻlsa, uni qayta soʻrang.")
 
 
-class NoApiKey(Exception):
-    pass
+from ai_provider import NoApiKey, chat_completion
 
 
 def ask_model(system: str, user: str) -> str:
-    """Single call to the OpenAI chat API. Raises NoApiKey if no key is configured."""
-    key = os.environ.get("OPENAI_API_KEY")
-    if not key:
-        raise NoApiKey()
-    from openai import OpenAI
-    client = OpenAI(api_key=key, timeout=20.0, max_retries=1)
-    resp = client.chat.completions.create(
-        model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        max_tokens=300, temperature=0.3,
-    )
-    return (resp.choices[0].message.content or "").strip()
+    """Single call to the configured AI chat provider (OpenAI -> Groq -> Gemini -> OpenRouter)."""
+    return chat_completion(system, user, json_mode=False, max_tokens=300, temperature=0.3, timeout=20.0)
 
 
 def _build_prompt(part, focus, user_answer: str) -> str:
