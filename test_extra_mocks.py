@@ -17,6 +17,12 @@ from mock_tests_extra import (
 from mock_tests_listening_56 import (
     LISTENING_MOCK_5_PARTS, LISTENING_MOCK_6_PARTS
 )
+from mock_tests_reading_9_10 import (
+    READING_MOCK_9_PARTS, READING_MOCK_10_PARTS
+)
+from mock_tests_listening_7_8 import (
+    LISTENING_MOCK_7_PARTS, LISTENING_MOCK_8_PARTS
+)
 from speaking_data import get_model_answer
 
 
@@ -31,6 +37,8 @@ VALID_LEVELS = {"A2", "B1", "B2", "C1", "C2"}
     ("Reading 6", READING_MOCK_6_PARTS),
     ("Reading 7", READING_MOCK_7_PARTS),
     ("Reading 8", READING_MOCK_8_PARTS),
+    ("Reading 9", READING_MOCK_9_PARTS),
+    ("Reading 10", READING_MOCK_10_PARTS),
 ])
 def test_reading_mock_structure_35_questions(name, parts):
     assert len(parts) == 5, f"{name} must have 5 parts"
@@ -59,6 +67,8 @@ def test_reading_mock_structure_35_questions(name, parts):
     ("Listening 4", LISTENING_MOCK_4_PARTS),
     ("Listening 5", LISTENING_MOCK_5_PARTS),
     ("Listening 6", LISTENING_MOCK_6_PARTS),
+    ("Listening 7", LISTENING_MOCK_7_PARTS),
+    ("Listening 8", LISTENING_MOCK_8_PARTS),
 ])
 def test_listening_mock_structure_35_questions(name, parts):
     assert len(parts) == 4, f"{name} must have 4 parts"
@@ -137,6 +147,8 @@ def test_seed_all_idempotent(tmp_path):
             ("CEFR Reading Mock Test 6 (Multilevel)", READING_MOCK_6_PARTS),
             ("CEFR Reading Mock Test 7 (Multilevel)", READING_MOCK_7_PARTS),
             ("CEFR Reading Mock Test 8 (Multilevel)", READING_MOCK_8_PARTS),
+            ("CEFR Reading Mock Test 9 (Multilevel)", READING_MOCK_9_PARTS),
+            ("CEFR Reading Mock Test 10 (Multilevel)", READING_MOCK_10_PARTS),
         ]:
             seed_extra.seed_reading_test(title, parts)
         for title, parts, prefix in [
@@ -144,16 +156,18 @@ def test_seed_all_idempotent(tmp_path):
             ("CEFR Listening Mock Test 4 (Multilevel)", LISTENING_MOCK_4_PARTS, "test4"),
             ("CEFR Listening Mock Test 5 (Multilevel)", LISTENING_MOCK_5_PARTS, "test5"),
             ("CEFR Listening Mock Test 6 (Multilevel)", LISTENING_MOCK_6_PARTS, "test6"),
+            ("CEFR Listening Mock Test 7 (Multilevel)", LISTENING_MOCK_7_PARTS, "test7"),
+            ("CEFR Listening Mock Test 8 (Multilevel)", LISTENING_MOCK_8_PARTS, "test8"),
         ]:
             seed_extra.seed_listening_test(title, parts, prefix)
         seed_extra.seed_extra_writing()
         seed_extra.seed_extra_speaking()
 
-        assert Test.query.filter_by(skill="reading", is_active=True).count() == 8
-        assert Test.query.filter_by(skill="listening", is_active=True).count() == 6
+        assert Test.query.filter_by(skill="reading", is_active=True).count() == 10
+        assert Test.query.filter_by(skill="listening", is_active=True).count() == 8
         assert WritingPrompt.query.count() == 20
         assert SpeakingPrompt.query.count() == 20
-        assert Question.query.count() == 14 * 35  # 8 reading + 6 listening = 490 questions
+        assert Question.query.count() == 18 * 35  # 10 reading + 8 listening = 630 questions
 
 
 def test_all_primary_routes_render_cleanly(tmp_path):

@@ -8,7 +8,7 @@
   <span class="ic !w-8 !h-8 text-xs shrink-0">{{ q.number }}</span>
   <div class="flex-1">
   {% if qtype == 'gap_fill' %}
-    {% set bits = q.text.split('___') %}
+    {% set bits = q.text | split_gap %}
     <label>{{ bits[0] }}<input class="inp !inline-block !w-36 !py-1 mx-1" name="q{{ q.number }}" maxlength="60" autocomplete="off">{{ bits[1] }}</label>
   {% elif qtype in ('match', 'heading', 'map') %}
     <label class="block"><span class="block mb-1">{{ q.text }}</span>

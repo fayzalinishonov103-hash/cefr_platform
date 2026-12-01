@@ -20,12 +20,12 @@ Beginning in the 1960s, however, Soviet agricultural planners constructed thousa
 
 The exposed seabed has since become a harsh salt flat known as the Aralkum desert. Fierce seasonal winds sweep across this barren terrain, lifting millions of tonnes of toxic dust contaminated with salt, pesticides, and chemical fertilizers into surrounding communities. Local residents face elevated rates of respiratory disease, anaemia, and kidney disorders, while stranded fishing vessels lie rusting far from any shoreline. In 2005, Kazakhstan completed the Kokaral dam, which stabilized water levels and revived fish stocks in the smaller northern basin. Meanwhile, Uzbekistan has planted hundreds of thousands of hectares of drought-tolerant saxaul trees across the southern seabed to trap shifting sand and curb toxic storms.""", [
         ('gap_fill', 'Read the passage and complete each sentence (1-6) with ONE WORD from the text.', [
-            (1, 'Before the 1960s, the Aral Sea was the ______ largest inland body of water on Earth.', None, 'fourth', 'A2'),
-            (2, 'Soviet authorities redirected river water through extensive irrigation ______ to farm the surrounding plains.', None, 'canals', 'B1'),
-            (3, 'Water from the Amu Darya and Syr Darya rivers was diverted primarily to grow ______ and rice.', None, 'cotton', 'A2'),
-            (4, 'As the water retreated, the exposed lakebed turned into a harsh salt flat known as the Aralkum ______.', None, 'desert', 'B1'),
-            (5, 'Strong winds lift toxic ______ laden with salt and agricultural chemicals into nearby settlements.', None, 'dust', 'B1'),
-            (6, 'Constructed in 2005, the Kokaral ______ helped stabilize water levels and restore northern fisheries.', None, 'dam', 'B1'),
+            (1, 'Before the 1960s, the Aral Sea was the ___ largest inland body of water on Earth.', None, 'fourth', 'A2'),
+            (2, 'Soviet authorities redirected river water through extensive irrigation ___ to farm the surrounding plains.', None, 'canals', 'B1'),
+            (3, 'Water from the Amu Darya and Syr Darya rivers was diverted primarily to grow ___ and rice.', None, 'cotton', 'A2'),
+            (4, 'As the water retreated, the exposed lakebed turned into a harsh salt flat known as the Aralkum ___.', None, 'desert', 'B1'),
+            (5, 'Strong winds lift toxic ___ laden with salt and agricultural chemicals into nearby settlements.', None, 'dust', 'B1'),
+            (6, 'Constructed in 2005, the Kokaral ___ helped stabilize water levels and restore northern fisheries.', None, 'dam', 'B1'),
         ]),
     ]),
     (2, 'Part 2: International Volunteer Programs', """A — Carpathian Wildlife Corridor Initiative (Romania)
@@ -121,12 +121,12 @@ Most of Bukhara's historic caravanserais followed an inward-facing rectangular c
 
 Beyond physical protection, these bustling complexes operated as informal diplomatic and financial exchanges where brokers negotiated credit, weighed silver coins, and traded political intelligence from Persia, India, and China. Although several buildings suffered neglect during the nineteenth and early twentieth centuries, notable examples—including the sixteenth-century Sayfiddin and Abdullah Khan caravanserais—have been carefully restored and now house traditional craft workshops, art galleries, and heritage museums.""", [
         ('gap_fill', 'Read the passage and complete each sentence (1-6) with ONE WORD from the text.', [
-            (1, 'Fortified roadside inns in Bukhara offered secure accommodation for travelling ______, pack animals, and valuable cargo.', None, 'merchants', 'A2'),
-            (2, 'Most surviving caravanserais were arranged around an open rectangular ______ surrounded by two-storey brick walls.', None, 'courtyard', 'B1'),
-            (3, 'Ground-floor chambers functioned both as stables and as lockable ______ for storing silk, porcelain, and spices.', None, 'warehouses', 'B1'),
-            (4, "At dusk, guards barred the building's single massive entrance ______ to protect valuables from bandits.", None, 'gate', 'A2'),
-            (5, 'An interior well or stone basin supplied guests and animals with fresh ______.', None, 'water', 'A2'),
-            (6, 'Historic sixteenth-century inns such as the Abdullah Khan caravanserai have been ______ and converted into workshops and museums.', None, 'restored', 'B1'),
+            (1, 'Fortified roadside inns in Bukhara offered secure accommodation for travelling ___, pack animals, and valuable cargo.', None, 'merchants', 'A2'),
+            (2, 'Most surviving caravanserais were arranged around an open rectangular ___ surrounded by two-storey brick walls.', None, 'courtyard', 'B1'),
+            (3, 'Ground-floor chambers functioned both as stables and as lockable ___ for storing silk, porcelain, and spices.', None, 'warehouses', 'B1'),
+            (4, "At dusk, guards barred the building's single massive entrance ___ to protect valuables from bandits.", None, 'gate', 'A2'),
+            (5, 'An interior well or stone basin supplied guests and animals with fresh ___.', None, 'water', 'A2'),
+            (6, 'Historic sixteenth-century inns such as the Abdullah Khan caravanserai have been ___ and converted into workshops and museums.', None, 'restored', 'B1'),
         ]),
     ]),
     (2, 'Part 2: Academic and Scholarship Programs', """A — Central Asian Digital Humanities Fellowship
@@ -216,14 +216,14 @@ Global regulation remains sharply divided. The European Union's AI Act severely 
 # ======================================================================
 
 READING_MOCK_7_PARTS = [
-    (1, 'Part 1: Gap Fill', """Registan Square stands at the historic heart of Samarkand, Uzbekistan, and is famous (1) ______ its three monumental madrasahs framing a spacious stone plaza. During the Timurid period, the square functioned as a bustling commercial and civic center where royal decrees were proclaimed and caravans gathered along the Silk Road. In the fifteenth (2) ______, the astronomer-ruler Ulugh Beg commissioned the earliest surviving madrasah on the western side, featuring a towering entrance portal decorated with cobalt-blue glazed tiles and intricate geometric star patterns. Two hundred years later, Samarkand's governor Yalangtush Bakhodur constructed the Sher-Dor Madrasah directly opposite, (3) ______ mirrors the proportions of Ulugh Beg's facade while displaying striking mosaic depictions of striped tigers beneath rising suns. Completed in 1660, the northern Tilya-Kori Madrasah takes its (4) ______ from the lavish gold leaf applied across the domed ceiling of its central mosque. Known (5) ______ a pinnacle of Islamic architecture, the entire ensemble demonstrates extraordinary mastery of turquoise brickwork, carved marble, and seismic engineering. Following extensive twentieth-century restoration, Registan Square earned UNESCO World Heritage status in 2001 and has stood in its present monumental form for more (6) ______ three centuries.""", [
+    (1, 'Part 1: Gap Fill', """Registan Square stands at the historic heart of Samarkand, Uzbekistan, and is famous (1) ___ its three monumental madrasahs framing a spacious stone plaza. During the Timurid period, the square functioned as a bustling commercial and civic center where royal decrees were proclaimed and caravans gathered along the Silk Road. In the fifteenth (2) ___, the astronomer-ruler Ulugh Beg commissioned the earliest surviving madrasah on the western side, featuring a towering entrance portal decorated with cobalt-blue glazed tiles and intricate geometric star patterns. Two hundred years later, Samarkand's governor Yalangtush Bakhodur constructed the Sher-Dor Madrasah directly opposite, (3) ___ mirrors the proportions of Ulugh Beg's facade while displaying striking mosaic depictions of striped tigers beneath rising suns. Completed in 1660, the northern Tilya-Kori Madrasah takes its (4) ___ from the lavish gold leaf applied across the domed ceiling of its central mosque. Known (5) ___ a pinnacle of Islamic architecture, the entire ensemble demonstrates extraordinary mastery of turquoise brickwork, carved marble, and seismic engineering. Following extensive twentieth-century restoration, Registan Square earned UNESCO World Heritage status in 2001 and has stood in its present monumental form for more (6) ___ three centuries.""", [
         ('gap_fill', 'Read the passage about Registan Square and fill in each gap (1-6) with ONE suitable word.', [
-            (1, 'Registan Square is famous ______ its three monumental madrasahs.', None, 'for', 'A2'),
-            (2, 'In the fifteenth ______, Ulugh Beg commissioned the earliest surviving madrasah.', None, 'century', 'B1'),
-            (3, "Yalangtush Bakhodur constructed the Sher-Dor Madrasah directly opposite, ______ mirrors the proportions of Ulugh Beg's facade.", None, 'which', 'B1'),
-            (4, 'The northern Tilya-Kori Madrasah takes its ______ from the lavish gold leaf on its ceiling.', None, 'name', 'B1'),
-            (5, 'Known ______ a pinnacle of Islamic architecture, the ensemble shows mastery of tilework.', None, 'as', 'B2'),
-            (6, 'Registan Square has stood in its present monumental form for more ______ three centuries.', None, 'than', 'A2'),
+            (1, 'Registan Square is famous ___ its three monumental madrasahs.', None, 'for', 'A2'),
+            (2, 'In the fifteenth ___, Ulugh Beg commissioned the earliest surviving madrasah.', None, 'century', 'B1'),
+            (3, "Yalangtush Bakhodur constructed the Sher-Dor Madrasah directly opposite, ___ mirrors the proportions of Ulugh Beg's facade.", None, 'which', 'B1'),
+            (4, 'The northern Tilya-Kori Madrasah takes its ___ from the lavish gold leaf on its ceiling.', None, 'name', 'B1'),
+            (5, 'Known ___ a pinnacle of Islamic architecture, the ensemble shows mastery of tilework.', None, 'as', 'B2'),
+            (6, 'Registan Square has stood in its present monumental form for more ___ three centuries.', None, 'than', 'A2'),
         ]),
     ]),
     (2, 'Part 2: Matching Programs', """Program A - Aral Rural Clinic Initiative: Operating across remote desert settlements in Karakalpakstan, this mobile primary-care project sends equipped medical vans to villages lacking permanent clinics. Teams conduct pediatric screenings, maternal nutrition workshops, and water-borne illness checks. Open to final-year medical students and registered nurses for four-week summer rotations, the program provides local interpreters and shared dormitory lodging, though participants cover their own international airfare.
@@ -307,14 +307,14 @@ Global regulators have consequently adopted divergent strategies. The European U
 # ======================================================================
 
 READING_MOCK_8_PARTS = [
-    (1, 'Part 1: Gap Fill', """Traditional Uzbek cuisine reflects centuries of nomadic and settled Silk Road traditions, placing hospitality and slow-cooked communal dishes at the center of daily life. At the heart of every celebration lies plov, known locally (1) ______ osh, a fragrant rice dish prepared in a heavy cast-iron cauldron called a kazan. Cooks begin by searing lamb or beef in hot oil alongside sliced onions and sweet yellow carrots, (2) ______ give the meal its signature golden color and gentle sweetness. Whole bulbs of garlic, chickpeas, and toasted cumin seeds are layered beneath long-grain rice, which is simmered gently and allowed (3) ______ absorb all the savory broth. Equally beloved across Uzbekistan is samsa, a savory baked pastry stuffed with finely diced meat, onions, and fragrant spices. Rather (4) ______ using a conventional flat baking tray, bakers press raw pastries directly onto the blistering clay walls of a wood-fired tandoor oven, producing a crisp, golden crust. Meanwhile, street markets and teahouses fill the evening air with the smoky aroma of shashlik. Cubes of marinated meat are threaded onto metal skewers and grilled over glowing fruitwood charcoal, making shashlik one of the (5) ______ popular street foods in the country. Together, these iconic dishes showcase how simple regional ingredients are transformed (6) ______ extraordinary culinary heritage.""", [
+    (1, 'Part 1: Gap Fill', """Traditional Uzbek cuisine reflects centuries of nomadic and settled Silk Road traditions, placing hospitality and slow-cooked communal dishes at the center of daily life. At the heart of every celebration lies plov, known locally (1) ___ osh, a fragrant rice dish prepared in a heavy cast-iron cauldron called a kazan. Cooks begin by searing lamb or beef in hot oil alongside sliced onions and sweet yellow carrots, (2) ___ give the meal its signature golden color and gentle sweetness. Whole bulbs of garlic, chickpeas, and toasted cumin seeds are layered beneath long-grain rice, which is simmered gently and allowed (3) ___ absorb all the savory broth. Equally beloved across Uzbekistan is samsa, a savory baked pastry stuffed with finely diced meat, onions, and fragrant spices. Rather (4) ___ using a conventional flat baking tray, bakers press raw pastries directly onto the blistering clay walls of a wood-fired tandoor oven, producing a crisp, golden crust. Meanwhile, street markets and teahouses fill the evening air with the smoky aroma of shashlik. Cubes of marinated meat are threaded onto metal skewers and grilled over glowing fruitwood charcoal, making shashlik one of the (5) ___ popular street foods in the country. Together, these iconic dishes showcase how simple regional ingredients are transformed (6) ___ extraordinary culinary heritage.""", [
         ('gap_fill', 'Read the passage about traditional Uzbek cuisine and fill in each gap (1-6) with ONE suitable word.', [
-            (1, 'Plov is known locally ______ osh and is prepared in a heavy cast-iron cauldron.', None, 'as', 'A2'),
-            (2, 'Cooks sear meat alongside onions and sweet yellow carrots, ______ give the meal its golden color.', None, 'which', 'B1'),
-            (3, 'Long-grain rice is simmered gently and allowed ______ absorb all the savory broth.', None, 'to', 'A2'),
-            (4, 'Rather ______ using a flat baking tray, bakers press pastries onto hot clay tandoor walls.', None, 'than', 'B1'),
-            (5, 'Grilled over glowing charcoal, shashlik is one of the ______ popular street foods in the country.', None, 'most', 'A2'),
-            (6, 'These dishes showcase how simple regional ingredients are transformed ______ extraordinary culinary heritage.', None, 'into', 'B2'),
+            (1, 'Plov is known locally ___ osh and is prepared in a heavy cast-iron cauldron.', None, 'as', 'A2'),
+            (2, 'Cooks sear meat alongside onions and sweet yellow carrots, ___ give the meal its golden color.', None, 'which', 'B1'),
+            (3, 'Long-grain rice is simmered gently and allowed ___ absorb all the savory broth.', None, 'to', 'A2'),
+            (4, 'Rather ___ using a flat baking tray, bakers press pastries onto hot clay tandoor walls.', None, 'than', 'B1'),
+            (5, 'Grilled over glowing charcoal, shashlik is one of the ___ popular street foods in the country.', None, 'most', 'A2'),
+            (6, 'These dishes showcase how simple regional ingredients are transformed ___ extraordinary culinary heritage.', None, 'into', 'B2'),
         ]),
     ]),
     (2, 'Part 2: Matching Programs', """Program A - Kyoto Cultural Homestay Academy: Designed for beginner to lower-intermediate learners (A1-B1), this four-week summer Japanese program combines morning small-group speaking classes with afternoon workshops in calligraphy and tea ceremony. Students stay with vetted local host families who provide daily breakfast and dinner. Tuition covers airport transfers and an unlimited city subway pass.
@@ -624,10 +624,10 @@ Marco: Completely understandable. Now, you originally requested our garden terra
 Elena: Oh, thank you for flagging that! Window indoors sounds much better. Also, one of our guests has a severe peanut allergy, just so the kitchen knows.
 Marco: Noted on your booking, Ms. Brooks. We'll see you Friday at seven-forty-five!""", [
         ('gap_fill', 'Questions 1-4: Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer.\nQuestions 5-8: Choose the correct letter, a, b, or c.', [
-            (1, 'Booked appointment day with Dr. Patel: _______', None, 'Thursday', 'A2'),
-            (2, 'Liam must bring his current _______ to the appointment.', None, 'prescription', 'B1'),
-            (3, 'Ticket price with a student railcard: _______ pounds', None, '28', 'A2'),
-            (4, 'Bristol train departure point: Platform _______', None, '7', 'A2'),
+            (1, 'Booked appointment day with Dr. Patel: ___', None, 'Thursday', 'A2'),
+            (2, 'Liam must bring his current ___ to the appointment.', None, 'prescription', 'B1'),
+            (3, 'Ticket price with a student railcard: ___ pounds', None, '28', 'A2'),
+            (4, 'Bristol train departure point: Platform ___', None, '7', 'A2'),
         ]),
         ('mcq', 'Choose the correct answer A, B or C.', [
             (5, 'Why can students not use the Old Library building at the moment?', abc('It is reserved exclusively for science staff.', 'It is closed for roof and electrical renovations.', 'It has run out of available study desks.'), 'b', 'B1'),
@@ -719,17 +719,17 @@ Finally, don't neglect what happens away from your desk. Research shows physical
 
 Next week, we'll examine what happens when those memory circuits break down in clinical conditions. Have a great afternoon.""", [
         ('gap_fill', 'Questions 25-35: Complete the lecture notes below. Write ONE WORD AND/OR A NUMBER for each answer.', [
-            (25, 'Without mental rehearsal, core working memory holds about _______ items.', None, '4', 'B2'),
-            (26, 'Grouping separate details into larger meaningful units is called _______.', None, 'chunking', 'B2'),
-            (27, 'New experiences are indexed for long-term storage by the _______.', None, 'hippocampus', 'B2'),
-            (28, 'During deep sleep, neural replay drives memory _______.', None, 'consolidation', 'B2'),
-            (29, 'Prolonged stress disrupts recall through elevated levels of _______.', None, 'cortisol', 'B2'),
-            (30, 'Repeated passive reading often produces an illusion of _______.', None, 'fluency', 'B2'),
-            (31, 'Forcing the brain to pull answers from memory is known as _______ practice.', None, 'retrieval', 'B2'),
-            (32, 'Spacing study across days works far better than _______ before a test.', None, 'cramming', 'C1'),
-            (33, 'Alternating between different problem types in one session is termed _______.', None, 'interleaving', 'C1'),
-            (34, 'Just _______ minutes of moderate aerobic exercise after study aids retention.', None, '20', 'B2'),
-            (35, 'Physical activity elevates growth proteins that enhance synaptic _______.', None, 'plasticity', 'C1'),
+            (25, 'Without mental rehearsal, core working memory holds about ___ items.', None, '4', 'B2'),
+            (26, 'Grouping separate details into larger meaningful units is called ___.', None, 'chunking', 'B2'),
+            (27, 'New experiences are indexed for long-term storage by the ___.', None, 'hippocampus', 'B2'),
+            (28, 'During deep sleep, neural replay drives memory ___.', None, 'consolidation', 'B2'),
+            (29, 'Prolonged stress disrupts recall through elevated levels of ___.', None, 'cortisol', 'B2'),
+            (30, 'Repeated passive reading often produces an illusion of ___.', None, 'fluency', 'B2'),
+            (31, 'Forcing the brain to pull answers from memory is known as ___ practice.', None, 'retrieval', 'B2'),
+            (32, 'Spacing study across days works far better than ___ before a test.', None, 'cramming', 'C1'),
+            (33, 'Alternating between different problem types in one session is termed ___.', None, 'interleaving', 'C1'),
+            (34, 'Just ___ minutes of moderate aerobic exercise after study aids retention.', None, '20', 'B2'),
+            (35, 'Physical activity elevates growth proteins that enhance synaptic ___.', None, 'plasticity', 'C1'),
         ]),
     ]),
 ]
@@ -772,10 +772,10 @@ Agent: Twenty-two point one kilos -- problem solved! Now, I see you're assigned 
 Nadia: Actually, do you happen to have an aisle seat available? I tend to get up and stretch my legs a few times during a flight, and I hate climbing over sleeping neighbors.
 Agent: Let me check... yes, eighteen-C just opened up. Here's your new boarding pass -- and notice you'll be departing from Gate twelve today, even though the earlier mobile alert said Gate nine.""", [
         ('gap_fill', 'Questions 1-4: Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer.\nQuestions 5-8: Choose the correct letter, a, b, or c.', [
-            (1, 'Monthly fee for the all-day gym plan: _______ dollars', None, '45', 'A2'),
-            (2, 'New members must bring their own _______ for the lockers.', None, 'padlock', 'B1'),
-            (3, 'Delivery time for standard tracked shipping to Canada: _______ working days', None, '9', 'A2'),
-            (4, "Daniel must tick 'gift' on the green _______ form.", None, 'customs', 'B1'),
+            (1, 'Monthly fee for the all-day gym plan: ___ dollars', None, '45', 'A2'),
+            (2, 'New members must bring their own ___ for the lockers.', None, 'padlock', 'B1'),
+            (3, 'Delivery time for standard tracked shipping to Canada: ___ working days', None, '9', 'A2'),
+            (4, "Daniel must tick 'gift' on the green ___ form.", None, 'customs', 'B1'),
         ]),
         ('mcq', 'Choose the correct answer A, B or C.', [
             (5, 'Which kitchen appliance is missing from the Elm Street flat?', abc('A washing machine', 'A dishwasher', 'A refrigerator'), 'b', 'B1'),
@@ -861,17 +861,17 @@ Technology is playing an equally decisive role inside ports and warehouses. Hist
 
 Finally, governments and port operators are investing heavily in port automation -- deploying AI-assisted crane scheduling, autonomous yard vehicles, and digital customs clearance to clear unloading bottlenecks during peak shipping seasons. Next lecture, we'll examine the labor and environmental trade-offs of this new supply-chain map. Thanks for your attention!""", [
         ('gap_fill', 'Questions 25-35: Complete the lecture notes below. Write ONE WORD AND/OR A NUMBER for each answer.', [
-            (25, 'Before 2019, global firms trimmed warehouse stocks by using _______ inventory models.', None, 'lean', 'B2'),
-            (26, 'Approximately _______ percent of global traded goods by volume move by sea.', None, '80', 'B2'),
-            (27, 'Narrow canals and congested mega-ports function as critical _______.', None, 'chokepoints', 'B2'),
-            (28, 'Missing a single low-cost _______ microchip can halt an entire vehicle factory.', None, 'semiconductor', 'B2'),
-            (29, 'Shipping delays and soaring freight rates quickly drive consumer price _______.', None, 'inflation', 'B2'),
-            (30, 'Amplified order swings traveling upstream from shoppers illustrate the _______ effect.', None, 'bullwhip', 'C1'),
-            (31, 'Companies now balance low costs against operational _______ through larger buffers.', None, 'resilience', 'B2'),
-            (32, 'Moving production to neighboring or nearby countries is termed _______.', None, 'nearshoring', 'C1'),
-            (33, 'Splitting orders across multiple suppliers in different regions reflects _______.', None, 'diversification', 'C1'),
-            (34, 'Containers using _______ tracking transmit location and humidity in real time.', None, 'satellite', 'B2'),
-            (35, 'Investing in port _______ speeds up unloading during peak trade seasons.', None, 'automation', 'C1'),
+            (25, 'Before 2019, global firms trimmed warehouse stocks by using ___ inventory models.', None, 'lean', 'B2'),
+            (26, 'Approximately ___ percent of global traded goods by volume move by sea.', None, '80', 'B2'),
+            (27, 'Narrow canals and congested mega-ports function as critical ___.', None, 'chokepoints', 'B2'),
+            (28, 'Missing a single low-cost ___ microchip can halt an entire vehicle factory.', None, 'semiconductor', 'B2'),
+            (29, 'Shipping delays and soaring freight rates quickly drive consumer price ___.', None, 'inflation', 'B2'),
+            (30, 'Amplified order swings traveling upstream from shoppers illustrate the ___ effect.', None, 'bullwhip', 'C1'),
+            (31, 'Companies now balance low costs against operational ___ through larger buffers.', None, 'resilience', 'B2'),
+            (32, 'Moving production to neighboring or nearby countries is termed ___.', None, 'nearshoring', 'C1'),
+            (33, 'Splitting orders across multiple suppliers in different regions reflects ___.', None, 'diversification', 'C1'),
+            (34, 'Containers using ___ tracking transmit location and humidity in real time.', None, 'satellite', 'B2'),
+            (35, 'Investing in port ___ speeds up unloading during peak trade seasons.', None, 'automation', 'C1'),
         ]),
     ]),
 ]

@@ -242,6 +242,12 @@ def create_app(config=None):
         db.session.commit()
         click.echo(f"{user.email} endi admin emas.")
 
+    @app.template_filter("split_gap")
+    def split_gap(text):
+        import re
+        parts = re.split(r"_{3,}", text or "", maxsplit=1)
+        return parts if len(parts) == 2 else [text or "", ""]
+
     return app
 
 
