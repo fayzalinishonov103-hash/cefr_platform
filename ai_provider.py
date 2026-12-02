@@ -29,7 +29,13 @@ def _chat_providers():
             "groq",
             os.environ["GROQ_API_KEY"],
             "https://api.groq.com/openai/v1",
-            os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
+        ))
+        providers.append((
+            "groq_qwen",
+            os.environ["GROQ_API_KEY"],
+            "https://api.groq.com/openai/v1",
+            "qwen/qwen3.8-27b",
         ))
     gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if gemini_key:
@@ -39,12 +45,26 @@ def _chat_providers():
             "https://generativelanguage.googleapis.com/v1beta/openai/",
             os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
         ))
+    if os.environ.get("MISTRAL_API_KEY"):
+        providers.append((
+            "mistral",
+            os.environ["MISTRAL_API_KEY"],
+            "https://api.mistral.ai/v1",
+            os.environ.get("MISTRAL_MODEL", "mistral-small-latest"),
+        ))
     if os.environ.get("OPENROUTER_API_KEY"):
         providers.append((
             "openrouter",
             os.environ["OPENROUTER_API_KEY"],
             "https://openrouter.ai/api/v1",
             os.environ.get("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
+        ))
+    if os.environ.get("HF_TOKEN"):
+        providers.append((
+            "huggingface",
+            os.environ["HF_TOKEN"],
+            "https://router.huggingface.co/v1",
+            os.environ.get("HF_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
         ))
     return providers
 
@@ -80,10 +100,14 @@ def chat_completion(
                 kwargs["base_url"] = base_url
             client = OpenAI(**kwargs)
 
+            eff_max = max_tokens
+            if any(tag in model.lower() for tag in ("gpt-oss", "qwen3")) and eff_max < 1500:
+                eff_max = 1500
+
             req = {
                 "model": model,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                "max_tokens": max_tokens,
+                "max_tokens": eff_max,
                 "temperature": temperature,
             }
             if json_mode:
@@ -100,6 +124,8 @@ def chat_completion(
                     raise
 
             content = (resp.choices[0].message.content or "").strip()
+            if not content:
+                raise ValueError(f"Empty response from provider '{name}' ({model})")
             if json_mode and content.startswith("```"):
                 # Strip markdown ```json ... ``` fences if a fallback model wrapped it
                 lines = content.splitlines()

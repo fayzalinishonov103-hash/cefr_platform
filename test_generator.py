@@ -136,7 +136,9 @@ def test_generate_validation_and_errors(client, monkeypatch):
 
 
 def test_missing_api_key_message(client, monkeypatch):
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    for k in ("OPENAI_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY",
+              "MISTRAL_API_KEY", "OPENROUTER_API_KEY", "HF_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
     r = client.post("/admin/listening/generate", data=form(audio=""))
     assert r.status_code == 503 and "OPENAI_API_KEY" in r.get_data(as_text=True)
 
