@@ -19,7 +19,10 @@
     {% for t, count in items %}
     <div class="field p-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border" style="border-color:var(--line)">
       <div>
-        <p class="font-bold" style="color:var(--wtx)">{{ t.title }}</p>
+        <p class="font-bold flex flex-wrap items-center gap-2" style="color:var(--wtx)">
+          <span>{{ t.title }}</span>
+          {% if 'DTM' in t.title %}<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 uppercase">Rasmiy DTM · 6 Part</span>{% endif %}
+        </p>
         <p class="text-xs mt-1" style="color:var(--mut)">{{ t.parts|length }} part · {{ count }} savol · {{ t.duration_min }} daqiqa</p>
       </div>
       {% if current_user.is_authenticated %}

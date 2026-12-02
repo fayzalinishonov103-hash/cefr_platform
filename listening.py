@@ -21,6 +21,7 @@ def tests():
     for t in Test.query.filter_by(skill="listening", is_active=True).order_by(Test.id):
         count = sum(len(g.questions) for p in t.parts for g in p.groups)
         items.append((t, count))
+    items.sort(key=lambda pair: (0 if "DTM" in pair[0].title else 1, pair[0].id))
     return render_template("listening_list.html", items=items)
 
 

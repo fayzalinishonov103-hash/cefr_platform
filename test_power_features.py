@@ -50,6 +50,11 @@ def test_listening_mock_audio_files_exist():
             path = os.path.join("static", "audio", "listening", f"test{test_idx}_p{part_idx}.mp3")
             assert os.path.exists(path)
             assert os.path.getsize(path) > 10000
+    for dtm_idx in (1, 2):
+        for part_idx in range(1, 7):
+            path = os.path.join("static", "audio", "listening", f"dtm{dtm_idx}_p{part_idx}.mp3")
+            assert os.path.exists(path)
+            assert os.path.getsize(path) > 10000
 
 
 def test_exam_insights_calculation():

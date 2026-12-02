@@ -16,6 +16,9 @@ from mock_tests_reading_9_10 import (
 from mock_tests_listening_7_8 import (
     LISTENING_MOCK_7_PARTS, LISTENING_MOCK_8_PARTS
 )
+from mock_tests_dtm_listening import (
+    DTM_LISTENING_1_PARTS, DTM_LISTENING_2_PARTS
+)
 
 
 def seed_reading_test(title, parts_data):
@@ -65,6 +68,31 @@ def seed_listening_test(title, parts_data, audio_prefix):
     return test
 
 
+def seed_dtm_listening_test(title, parts_data, audio_prefix):
+    existing = Test.query.filter_by(title=title).first()
+    if existing:
+        print(f"  ⏭  DTM Listening '{title}' already exists. Skipping.")
+        return existing
+    test = Test(title=title, skill="listening", duration_min=35, is_active=True)
+    for number, part_title, transcript, image_url, groups in parts_data:
+        audio_url = f"/static/audio/listening/{audio_prefix}_p{number}.mp3"
+        part = Part(number=number, title=part_title, passage=transcript,
+                    audio_url=audio_url, image_url=image_url or None)
+        for order, (qtype, instruction, questions) in enumerate(groups):
+            group = QuestionGroup(order=order, qtype=qtype, instruction=instruction)
+            for n, text, options, answer, level in questions:
+                group.questions.append(Question(
+                    number=n, text=text, options=options, answer=answer, cefr_level=level
+                ))
+            part.groups.append(group)
+        test.parts.append(part)
+    db.session.add(test)
+    db.session.commit()
+    q_count = sum(len(qs) for _, _, _, _, gs in parts_data for _, _, qs in gs)
+    print(f"  ✅ DTM Listening '{title}' added ({len(parts_data)} parts, {q_count} questions)")
+    return test
+
+
 def seed_extra_writing():
     added = 0
     for task_type, title, lo, hi, mins, prompt in EXTRA_WRITING_PROMPTS:
@@ -110,6 +138,10 @@ def seed_all_extra():
         seed_listening_test("CEFR Listening Mock Test 6 (Multilevel)", LISTENING_MOCK_6_PARTS, "test6")
         seed_listening_test("CEFR Listening Mock Test 7 (Multilevel)", LISTENING_MOCK_7_PARTS, "test7")
         seed_listening_test("CEFR Listening Mock Test 8 (Multilevel)", LISTENING_MOCK_8_PARTS, "test8")
+
+        print("\n🗺️  Official 6-Part DTM Listening Mocks (with Part 4 Map):")
+        seed_dtm_listening_test("CEFR Listening DTM Mock 1 (6 Part + Xarita)", DTM_LISTENING_1_PARTS, "dtm1")
+        seed_dtm_listening_test("CEFR Listening DTM Mock 2 (6 Part + Xarita)", DTM_LISTENING_2_PARTS, "dtm2")
 
         print("\n✍️  Extra Writing Prompts:")
         seed_extra_writing()

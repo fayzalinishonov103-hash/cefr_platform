@@ -23,10 +23,13 @@ from mock_tests_reading_9_10 import (
 from mock_tests_listening_7_8 import (
     LISTENING_MOCK_7_PARTS, LISTENING_MOCK_8_PARTS
 )
+from mock_tests_dtm_listening import (
+    DTM_LISTENING_1_PARTS, DTM_LISTENING_2_PARTS
+)
 from speaking_data import get_model_answer
 
 
-VALID_QTYPES = {"gap_fill", "match", "heading", "mcq", "tfng"}
+VALID_QTYPES = {"gap_fill", "match", "heading", "mcq", "tfng", "map"}
 VALID_LEVELS = {"A2", "B1", "B2", "C1", "C2"}
 
 
@@ -160,14 +163,46 @@ def test_seed_all_idempotent(tmp_path):
             ("CEFR Listening Mock Test 8 (Multilevel)", LISTENING_MOCK_8_PARTS, "test8"),
         ]:
             seed_extra.seed_listening_test(title, parts, prefix)
+        for title, parts, prefix in [
+            ("CEFR Listening DTM Mock 1 (6 Part + Xarita)", DTM_LISTENING_1_PARTS, "dtm1"),
+            ("CEFR Listening DTM Mock 2 (6 Part + Xarita)", DTM_LISTENING_2_PARTS, "dtm2"),
+        ]:
+            seed_extra.seed_dtm_listening_test(title, parts, prefix)
         seed_extra.seed_extra_writing()
         seed_extra.seed_extra_speaking()
 
         assert Test.query.filter_by(skill="reading", is_active=True).count() == 10
-        assert Test.query.filter_by(skill="listening", is_active=True).count() == 8
+        assert Test.query.filter_by(skill="listening", is_active=True).count() == 10
         assert WritingPrompt.query.count() == 20
         assert SpeakingPrompt.query.count() == 20
-        assert Question.query.count() == 18 * 35  # 10 reading + 8 listening = 630 questions
+        assert Question.query.count() == 20 * 35  # 10 reading + 10 listening = 700 questions
+
+
+@pytest.mark.parametrize("name,parts,expected_map", [
+    ("DTM Listening 1", DTM_LISTENING_1_PARTS, "static/maps/dtm_map_1.png"),
+    ("DTM Listening 2", DTM_LISTENING_2_PARTS, "static/maps/dtm_map_2.png"),
+])
+def test_dtm_listening_6_parts_and_map(name, parts, expected_map):
+    assert len(parts) == 6
+    assert os.path.exists(expected_map)
+    q_numbers = []
+    has_map = False
+    for pnum, title, script, img_url, groups in parts:
+        assert len(script.strip()) > 200
+        if pnum == 4:
+            assert img_url and img_url.endswith(os.path.basename(expected_map))
+        for qtype, instr, qs in groups:
+            assert qtype in VALID_QTYPES
+            if qtype == "map":
+                has_map = True
+            for qn, txt, opts, ans, lvl in qs:
+                assert lvl in VALID_LEVELS
+                assert str(ans).strip()
+                if qtype == "gap_fill":
+                    assert "___" in txt and "____" not in txt
+                q_numbers.append(qn)
+    assert has_map is True
+    assert sorted(q_numbers) == list(range(1, 36))
 
 
 def test_all_primary_routes_render_cleanly(tmp_path):
