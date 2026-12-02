@@ -197,10 +197,10 @@ def create_app(config=None):
 
     with app.app_context():
         db.create_all()
-        _ensure_columns()
+        _ensure_goal_columns()
         _ensure_part_image_column()
         _ensure_speaking_image_column()
-        _ensure_goal_columns()
+        _ensure_columns()
 
     @app.route("/health")
     def health():
