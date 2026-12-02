@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Kunlik 2 Daqiqalik Blitz — Levi CEFR{% endblock %}
+{% block content %}
+<section class="win max-w-2xl mx-auto">
+  <div class="wh flex items-center justify-between">
+    <div class="flex items-center gap-2"><span class="dot"></span><span class="dot"></span><span>⚡ KUNLIK 2 DAQIQALIK BLITZ</span></div>
+    <span class="text-[11px] font-mono text-amber-400 font-bold">{{ today }}</span>
+  </div>
+  <div class="p-5 space-y-5 text-sm">
+    {% if done_today %}
+    <div class="p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 font-bold">
+      ✅ Bugungi Blitz Challenge bajarildi! Ertaga yangi 5 ta C1 savol ochiladi. Baribir mashq uchun qayta ishlashingiz mumkin.
+    </div>
+    {% else %}
+    <p style="color:var(--mut)">Har kuni 5 ta tezkor C1/B2 savolini yechib <b>+35 XP</b> gacha oling va kunlik seriyangizni saqlang!</p>
+    {% endif %}
+
+    <div id="blitzForm" class="space-y-4">
+      {% for item in questions %}
+      <div class="p-4 rounded-xl border border-[var(--line)] bg-[var(--field)] space-y-2.5" data-q="{{ item.idx }}">
+        <p class="font-bold">{{ loop.index }}. {{ item.q }}</p>
+        <div class="grid sm:grid-cols-2 gap-2">
+          {% for opt in item.opts %}
+          <label class="ropt cursor-pointer"><input type="radio" name="b{{ item.idx }}" value="{{ loop.index0 }}"><span>{{ opt }}</span></label>
+          {% endfor %}
+        </div>
+        <p class="text-xs hidden pt-1" data-note="{{ item.idx }}"></p>
+      </div>
+      {% endfor %}
+      <button type="button" id="btnSubmitBlitz" class="btn lime font-bold w-full !py-3">NATIJANI TEKSHIRISH (+XP)</button>
+    </div>
+
+    <div id="blitzResult" class="hidden p-4 rounded-xl border border-sky-500/40 bg-sky-500/10 space-y-2">
+      <p class="font-bold text-base" id="blitzScoreText"></p>
+      <div class="flex gap-2 pt-1">
+        <a href="{{ url_for('main.dashboard') }}" class="btn">DASHBOARD</a>
+        <a href="{{ url_for('blitz.collocations_arena') }}" class="btn w">🧠 C1 IBORALAR ARENASI →</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const btn = document.getElementById("btnSubmitBlitz");
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    const answers = {};
+    document.querySelectorAll("[data-q]").forEach(box => {
+      const q = box.dataset.q;
+      const checked = box.querySelector("input:checked");
+      if (checked) answers[q] = +checked.value;
+    });
+    btn.disabled = true;
+    const r = await fetch("{{ url_for('blitz.daily_blitz_submit') }}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token() }}" },
+      body: JSON.stringify({ answers })
+    });
+    const d = await r.json();
+    if (!d.ok) { btn.disabled = false; return; }
+    d.details.forEach(item => {
+      const note = document.querySelector('[data-note="' + item.idx + '"]');
+      note.classList.remove("hidden");
+      note.className = "text-xs pt-1 font-semibold " + (item.ok ? "text-emerald-400" : "text-rose-400");
+      note.textContent = (item.ok ? "✅ Toʻgʻri! " : "❌ Xato. ") + item.note;
+    });
+    document.getElementById("blitzResult").classList.remove("hidden");
+    document.getElementById("blitzScoreText").textContent =
+      `Natija: ${d.correct} / ${d.total} toʻgʻri` + (d.xp > 0 ? ` · +${d.xp} XP qoʻshildi!` : " · (Bugungi XP allaqachon olingan)");
+  });
+})();
+</script>
+{% endblock %}

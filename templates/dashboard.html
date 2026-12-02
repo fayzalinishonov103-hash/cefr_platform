@@ -53,6 +53,29 @@
         </div>
         <div class="bar"><i style="width:{{ gam.pct }}%"></i></div>
       </div>
+
+      <!-- Target Exam Countdown & Goal -->
+      <div class="mt-4 pt-3 border-t border-[var(--line)] space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-sky-400">⏳ Imtihon Maqsadi</span>
+          <span class="font-mono font-bold text-emerald-400">{{ current_user.target_score or 65 }}/75</span>
+        </div>
+        {% if days_left is not none %}
+        <p class="text-xs font-bold text-amber-400">Imtihongacha: {{ days_left }} kun qoldi!</p>
+        {% else %}
+        <p class="text-[11px]" style="color:var(--mut)">Imtihon sanasini belgilab kunlik tayyorgarlikni kuzating:</p>
+        {% endif %}
+        <form method="post" action="{{ url_for('main.set_goal') }}" class="flex gap-1.5 items-center text-[11px]">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="date" name="exam_date" value="{{ current_user.exam_date or '' }}" class="inp !py-1 !px-1.5 text-[11px] flex-1">
+          <select name="target_score" class="inp !py-1 !px-1 text-[11px] !w-20">
+            <option value="51" {{ 'selected' if current_user.target_score == 51 }}>B2 (51)</option>
+            <option value="65" {{ 'selected' if (current_user.target_score or 65) == 65 }}>C1 (65)</option>
+            <option value="70" {{ 'selected' if current_user.target_score == 70 }}>C1+ (70)</option>
+          </select>
+          <button type="submit" class="btn !py-1 !px-2 text-[10px]">OK</button>
+        </form>
+      </div>
     </div>
 
     <!-- 2. Tezkor Start Menyusi (Yuqori FIK vositalari) -->
@@ -88,6 +111,20 @@
             <span>🎙️</span> <span>AI Speaking Examiner</span>
           </span>
           <span class="text-[10px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-mono">Jonli</span>
+        </a>
+
+        <a href="{{ url_for('blitz.daily_blitz') }}" class="flex items-center justify-between p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:border-[var(--lime)] transition-all group">
+          <span class="flex items-center gap-2">
+            <span>⚡</span> <span>Kunlik 2 Daqiqalik Blitz</span>
+          </span>
+          <span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono">+35 XP</span>
+        </a>
+
+        <a href="{{ url_for('blitz.collocations_arena') }}" class="flex items-center justify-between p-2.5 rounded-xl border border-[var(--line)] bg-[var(--field)] hover:border-[var(--lime)] hover:bg-[var(--win)] transition-all group">
+          <span class="flex items-center gap-2">
+            <span>🧠</span> <span>Oʻzbekcha → C1 Arena</span>
+          </span>
+          <span class="text-[10px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/20 font-mono">C1 Boost</span>
         </a>
 
         <a href="{{ url_for('battle.lobby') }}" class="flex items-center justify-between p-2.5 rounded-xl border border-[var(--line)] bg-[var(--field)] hover:border-[var(--lime)] hover:bg-[var(--win)] transition-all group">

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Oʻzbekcha → C1 Ibora Arenasi — Levi CEFR{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <section class="win">
+    <div class="wh flex items-center justify-between">
+      <div class="flex items-center gap-2"><span class="dot"></span><span class="dot"></span><span>🧠 OʻZBEKCHA FIKR → C1 INGLIZCHA ARENASI</span></div>
+      <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">Writing & Speaking Boost</span>
+    </div>
+    <div class="p-5 space-y-4 text-sm">
+      <p style="color:var(--mut)">Oʻzbekcha fikrni B1 oddiy soʻzlar bilan emas, <b>C1 akademik ibora (collocation)</b> bilan ayting! Pastdagi tezkor testni yeching yoki kartochkalarni yodlang.</p>
+
+      <!-- Mini Quiz -->
+      <div class="p-4 rounded-xl border border-indigo-500/30 bg-indigo-500/5 space-y-3" id="colQuiz">
+        <p class="font-bold text-indigo-400">⚡ TEZKOR SINOV (8 ta C1 ibora):</p>
+        {% for q in quiz %}
+        <div class="p-3 rounded-lg border border-[var(--line)] bg-[var(--field)] space-y-2" data-c1="{{ q.c1 }}">
+          <p class="font-bold text-xs">Oʻzbekcha: <span class="text-sky-400">"{{ q.uz }}"</span> <span class="font-normal" style="color:var(--mut)">(Oddiy B1: {{ q.basic }})</span></p>
+          <input type="text" class="inp text-xs w-full" placeholder="C1 iborani inglizcha yozing (masalan: {{ q.c1[:4] }}...)" autocomplete="off">
+          <p class="text-[11px] hidden" data-ans></p>
+        </div>
+        {% endfor %}
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" id="btnCheckCol" class="btn lime font-bold">TEKSHIRISH VA +XP OLISH</button>
+          <span id="colScore" class="text-xs font-bold"></span>
+        </div>
+      </div>
+
+      <!-- Full 20-card Reference -->
+      <h3 class="font-bold text-base pt-2">📚 20 TA ENG SARA C1 IBORA KARTOCHKASI</h3>
+      <div class="grid md:grid-cols-2 gap-3">
+        {% for it in items %}
+        <div class="p-3.5 rounded-xl border border-[var(--line)] bg-[var(--field)] space-y-1.5">
+          <p class="text-xs font-bold" style="color:var(--wtx)">🇺🇿 {{ it.uz }}</p>
+          <p class="text-[11px]" style="color:var(--mut)">Oddiy: <s>{{ it.basic }}</s> → <b class="text-emerald-400 text-xs">{{ it.c1 }}</b></p>
+          <p class="text-[11px] italic" style="color:var(--mut)">"{{ it.ex }}"</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const btn = document.getElementById("btnCheckCol");
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    let okCount = 0;
+    document.querySelectorAll("[data-c1]").forEach(box => {
+      const target = box.dataset.c1.toLowerCase().trim();
+      const val = box.querySelector("input").value.toLowerCase().trim();
+      const ans = box.querySelector("[data-ans]");
+      ans.classList.remove("hidden");
+      if (val === target || (val.length >= 6 && target.includes(val))) {
+        okCount += 1;
+        ans.className = "text-[11px] text-emerald-400 font-bold";
+        ans.textContent = "✅ Toʻgʻri: " + box.dataset.c1;
+      } else {
+        ans.className = "text-[11px] text-amber-400 font-semibold";
+        ans.textContent = "💡 Toʻgʻri C1 variant: " + box.dataset.c1;
+      }
+    });
+    btn.disabled = true;
+    const r = await fetch("{{ url_for('blitz.collocations_xp') }}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token() }}" },
+      body: JSON.stringify({ score: okCount })
+    });
+    const d = await r.json().catch(() => ({}));
+    document.getElementById("colScore").textContent = `Natija: ${okCount} / 8` + (d.xp ? ` · +${d.xp} XP!` : "");
+  });
+})();
+</script>
+{% endblock %}

@@ -34,6 +34,8 @@ class User(UserMixin, db.Model):
     email_verified_at = db.Column(db.DateTime)                        # set by the e-mail code/link, or at Telegram sign-up
     # Part of the session id. Rotating it (password change/reset) signs the user out on every device.
     session_token = db.Column(db.String(32), nullable=False, default=_new_token, server_default="")
+    exam_date = db.Column(db.String(10))                              # optional target exam YYYY-MM-DD
+    target_score = db.Column(db.Integer, default=65)                  # target 0-75 score (default C1=65)
     attempts = db.relationship("Attempt", backref="user", lazy="dynamic",
                                order_by="Attempt.finished_at.desc()")
 

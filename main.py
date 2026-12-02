@@ -31,6 +31,7 @@ def practice():
 @bp.route("/dashboard")
 @login_required
 def dashboard():
+    from datetime import date, datetime
     attempts = current_user.attempts.filter(Attempt.finished_at.isnot(None)).limit(20).all()
     writing = (SkillResult.query.filter_by(user_id=current_user.id, skill="writing")
                .order_by(SkillResult.created_at.desc()).limit(10).all())
@@ -41,8 +42,38 @@ def dashboard():
     ob_profile = onboarding.profile_of(current_user)
     from skills import skills_profile
     skills_data = skills_profile(current_user)
+    days_left = None
+    if current_user.exam_date:
+        try:
+            d = datetime.strptime(current_user.exam_date, "%Y-%m-%d").date()
+            days_left = max(0, (d - date.today()).days)
+        except ValueError:
+            days_left = None
     return render_template("dashboard.html", attempts=attempts, writing=writing, speaking=speaking,
                            prog=dashboard_progress(current_user), placement=placement,
                            gam=gamify.summary(current_user), ob_profile=ob_profile,
                            ob_line=onboarding.summary(ob_profile),
-                           skills_data=skills_data)
+                           skills_data=skills_data, days_left=days_left)
+
+
+@bp.route("/dashboard/goal", methods=["POST"])
+@login_required
+def set_goal():
+    from datetime import datetime
+    from flask import request, redirect, flash
+    from extensions import db
+    raw_date = (request.form.get("exam_date") or "").strip()
+    raw_target = request.form.get("target_score", type=int) or 65
+    if raw_date:
+        try:
+            datetime.strptime(raw_date, "%Y-%m-%d")
+            current_user.exam_date = raw_date
+        except ValueError:
+            flash("Sana formati notoʻgʻri.", "error")
+            return redirect(url_for("main.dashboard"))
+    else:
+        current_user.exam_date = None
+    current_user.target_score = max(38, min(75, raw_target))
+    db.session.commit()
+    flash("Maqsad va imtihon sanasi saqlandi!", "ok")
+    return redirect(url_for("main.dashboard"))

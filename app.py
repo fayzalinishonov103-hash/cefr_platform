@@ -77,6 +77,19 @@ def _ensure_speaking_image_column():
             raise
 
 
+def _ensure_goal_columns():
+    """Add user.exam_date and user.target_score idempotently."""
+    cols = {c["name"] for c in inspect(db.engine).get_columns("user")}
+    for name, ddl in [("exam_date", "VARCHAR(10)"), ("target_score", "INTEGER DEFAULT 65")]:
+        if name in cols:
+            continue
+        try:
+            db.session.execute(text(f'ALTER TABLE "user" ADD COLUMN {name} {ddl}'))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+
+
 def _csp():
     """Content-Security-Policy. Inline scripts/styles stay allowed (the templates use them); everything else is
     locked to this site plus the few third parties the pages really use."""
@@ -177,8 +190,9 @@ def create_app(config=None):
     from verify import bp as verify_bp
     from battle import bp as battle_bp
     from certificate import bp as certificate_bp
+    from blitz import bp as blitz_bp
     for bp in (main_bp, auth_bp, reading_bp, ai_bp, admin_bp, writing_bp, skills_bp, vocab_bp, listening_bp, speaking_bp, account_bp,
-               shadowing_bp, shadow_admin_bp, placement_bp, exam_bp, admin_ai_bp, mistakes_bp, smart_bp, onboarding_bp, verify_bp, battle_bp, certificate_bp):
+               shadowing_bp, shadow_admin_bp, placement_bp, exam_bp, admin_ai_bp, mistakes_bp, smart_bp, onboarding_bp, verify_bp, battle_bp, certificate_bp, blitz_bp):
         app.register_blueprint(bp)
 
     with app.app_context():
@@ -186,6 +200,7 @@ def create_app(config=None):
         _ensure_columns()
         _ensure_part_image_column()
         _ensure_speaking_image_column()
+        _ensure_goal_columns()
 
     @app.route("/health")
     def health():
