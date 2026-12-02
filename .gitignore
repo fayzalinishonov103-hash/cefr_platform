@@ -14,3 +14,4 @@ static/audio/*
 !static/audio/listening/
 static/maps/*
 !static/maps/dtm_*.png
+!static/maps/spk_pic_*.png

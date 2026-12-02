@@ -127,3 +127,55 @@ def result(attempt_id):
         return redirect(url_for("reading.take", attempt_id=attempt.id))
     return render_template("reading_result.html", attempt=attempt,
                            g=grade(attempt.test, attempt.answers or {}))
+
+
+@bp.route("/attempt/<int:attempt_id>/explain", methods=["POST"])
+@login_required
+def explain(attempt_id):
+    """Explain in Uzbek why the official answer is correct based on the passage/transcript."""
+    from flask import jsonify
+    import security
+    from ai_provider import chat_completion, NoApiKey
+
+    attempt = _own_attempt(attempt_id)
+    if not attempt.finished_at:
+        return jsonify(error="Avval testni yakunlang."), 400
+    data = request.get_json(silent=True) or {}
+    qnum = data.get("question")
+    if not isinstance(qnum, int):
+        return jsonify(error="Savol raqami notoʻgʻri."), 400
+    if not security.ai_budget_ok(current_user.id, "explain", 30):
+        return jsonify(error="Bugungi AI tahlil limiti tugadi."), 429
+
+    target_part, target_q = None, None
+    for p in attempt.test.parts:
+        for grp in p.groups:
+            for q in grp.questions:
+                if q.number == qnum:
+                    target_part, target_q = p, q
+                    break
+    if not target_q:
+        return jsonify(error="Savol topilmadi."), 404
+
+    user_ans = (attempt.answers or {}).get(str(qnum), "(javobsiz)")
+    opts = "; ".join(f"{v}) {l}" for v, l in (target_q.options or []))
+    passage = (target_part.passage or "")[:4500]
+    sys_prompt = (
+        "You are an expert Uzbekistan CEFR Multilevel English teacher. "
+        "Explain briefly in natural Uzbek (Latin script, max 60 words) why the official answer is correct, "
+        "quoting or referencing the exact evidence from the passage/transcript."
+    )
+    usr_prompt = (
+        f"SKILL: {attempt.test.skill.upper()} | PART {target_part.number}\n"
+        f"PASSAGE/TRANSCRIPT:\n{passage}\n\n"
+        f"QUESTION {qnum}: {target_q.text}\n"
+        + (f"OPTIONS: {opts}\n" if opts else "")
+        + f"STUDENT ANSWER: {user_ans}\nCORRECT ANSWER: {target_q.answer}"
+    )
+    try:
+        text = chat_completion(sys_prompt, usr_prompt, json_mode=False, max_tokens=300, temperature=0.2)
+        return jsonify(ok=True, explanation=text)
+    except NoApiKey:
+        return jsonify(error="AI kaliti sozlanmagan."), 503
+    except Exception:
+        return jsonify(error="AI tahlil hozir band, birozdan soʻng urinib koʻring."), 502

@@ -12,7 +12,12 @@
       {% if not g.on_topic %}<p class="text-xs mt-3 font-bold">Matn topshiriqqa mos kelmadi yoki ingliz tilida emas.</p>{% endif %}
       <p class="text-[11px] mt-4" style="color:var(--mut)">Bu AI bahosi, taxminiy va rasmiy imtihon natijasidan farq qilishi mumkin.</p>
       <div class="mt-5 flex gap-3 flex-wrap">
+        {% if f.prompt_id %}
         <a class="btn" href="{{ url_for('writing.task', prompt_id=f.prompt_id) }}">QAYTA YOZISH</a>
+        {% else %}
+        <a class="btn" href="{{ url_for('writing.full_exam') }}">YANA IMTIHON</a>
+        {% endif %}
+        <button type="button" class="btn lime font-bold" onclick="downloadCEFRShareCard({skill:'WRITING', level:'{{ g.level }}', score:'{{ g.scaled }}', maxScore:'75', userName:'{{ current_user.name|e }}'})">📤 NATIJANI ULASHISH</button>
         <a class="btn w" href="{{ url_for('main.dashboard') }}">DASHBOARD</a>
       </div>
     </div>
@@ -89,6 +94,7 @@
   </section>
 </div>
 
+<script src="{{ url_for('static', filename='share_card.js') }}"></script>
 <script>
 async function triggerC1Rewrite(resultId) {
   const btn = document.getElementById("btnRewriteC1");

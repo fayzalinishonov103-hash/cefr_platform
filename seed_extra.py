@@ -38,6 +38,7 @@ from mock_tests_dtm_listening_8_12 import (
 from mock_tests_ws_extra import (
     MORE_WRITING_PROMPTS, MORE_SPEAKING_PROMPTS
 )
+from mock_tests_speaking_pics import SPEAKING_PIC_PROMPTS
 
 
 def seed_reading_test(title, parts_data):
@@ -134,6 +135,16 @@ def seed_extra_speaking():
                 speak_seconds=speak, prompt=prompt
             ))
             added += 1
+    for part, title, think, speak, img_url, prompt in SPEAKING_PIC_PROMPTS:
+        existing = SpeakingPrompt.query.filter_by(title=title).first()
+        if not existing:
+            db.session.add(SpeakingPrompt(
+                part=part, title=title, think_seconds=think,
+                speak_seconds=speak, image_url=img_url, prompt=prompt
+            ))
+            added += 1
+        elif not existing.image_url:
+            existing.image_url = img_url
     db.session.commit()
     print(f"  ✅ Added {added} new Speaking prompts")
 

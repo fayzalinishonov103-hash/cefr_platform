@@ -223,7 +223,7 @@ def test_seed_all_idempotent(tmp_path):
         assert Test.query.filter_by(skill="reading", is_active=True).count() == 20
         assert Test.query.filter_by(skill="listening", is_active=True).count() == 20
         assert WritingPrompt.query.count() == 30
-        assert SpeakingPrompt.query.count() == 30
+        assert SpeakingPrompt.query.count() == 36
         assert Question.query.count() == 40 * 35  # 20 reading + 20 listening = 1400 questions
 
 

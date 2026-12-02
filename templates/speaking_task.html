@@ -18,7 +18,12 @@
           </span>
           <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono font-bold">Rasmiy Format</span>
         </div>
-        
+
+        {% if prompt.image_url %}
+        <a href="{{ prompt.image_url }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-xl border border-[var(--line)] bg-white shadow-sm">
+          <img src="{{ prompt.image_url }}" alt="{{ prompt.title }}" class="w-full h-auto block">
+        </a>
+        {% else %}
         <div class="grid grid-cols-2 gap-2.5">
           <!-- Picture A -->
           <div class="p-2.5 rounded-xl border border-[var(--line)] bg-[var(--field)] text-center space-y-1.5">
@@ -40,6 +45,7 @@
             <p class="text-[11px] font-semibold text-[var(--wtx)]">Rasm B: Anʼanaviy & Tabiiy</p>
           </div>
         </div>
+        {% endif %}
 
         <div class="p-2.5 rounded-xl border border-indigo-500/20 bg-indigo-500/5 text-xs space-y-1">
           <p class="font-bold text-indigo-500 dark:text-indigo-400">💡 CEFR Taqqoslash Qoidalari:</p>

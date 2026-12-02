@@ -305,3 +305,88 @@ def c1_transform_submit():
                            words=words,
                            remaining=security.ai_remaining(current_user.id, "c1_transform", limit))
 
+
+@bp.route("/writing/full-exam")
+@login_required
+def full_exam():
+    """Official 60-minute DTM Writing exam combining Task 1 (Letter) + Task 2 (Essay)."""
+    import random
+    t1_list = WritingPrompt.query.filter(
+        WritingPrompt.is_active.is_(True),
+        WritingPrompt.task_type.in_(["formal_letter", "informal_letter"])
+    ).all()
+    t2_list = WritingPrompt.query.filter(
+        WritingPrompt.is_active.is_(True),
+        WritingPrompt.task_type == "essay"
+    ).all()
+    if not t1_list or not t2_list:
+        flash("Toʻliq imtihon uchun Task 1 va Task 2 topshiriqlari topilmadi.", "error")
+        return redirect(url_for("writing.tasks"))
+    p1 = random.choice(t1_list)
+    p2 = random.choice(t2_list)
+    return render_template("writing_full_exam.html", p1=p1, p2=p2, labels=TASK_LABELS)
+
+
+@bp.route("/writing/full-exam/submit", methods=["POST"])
+@login_required
+def full_exam_submit():
+    p1 = db.get_or_404(WritingPrompt, request.form.get("p1_id", type=int))
+    p2 = db.get_or_404(WritingPrompt, request.form.get("p2_id", type=int))
+    text1 = request.form.get("text1", "").strip()
+    text2 = request.form.get("text2", "").strip()
+
+    def back(msg, code=400):
+        flash(msg, "error")
+        return render_template("writing_full_exam.html", p1=p1, p2=p2, labels=TASK_LABELS,
+                               text1=text1, text2=text2), code
+
+    if len(text1.split()) < 20 or len(text2.split()) < 30:
+        return back("Ikkala topshiriq ham yozilishi shart (Task 1 kamida 20 soʻz, Task 2 kamida 30 soʻz).")
+    if len(text1) > 4000 or len(text2) > 5000:
+        return back("Matn juda uzun.")
+
+    limit = current_app.config.get("WRITING_PER_DAY", 10)
+    if not security.ai_budget_ok(current_user.id, "writing", limit):
+        return back(f"Bugungi {limit} ta Writing tekshirish limiti tugadi.", 429)
+
+    try:
+        r1 = ask_grader(SYSTEM, _user_message(p1, text1))
+        r2 = ask_grader(SYSTEM, _user_message(p2, text2))
+    except NoApiKey:
+        return back("AI sozlanmagan. Administratorga xabar bering.", 503)
+    except Exception:
+        log.exception("Full Writing exam AI failed")
+        return back("AI hozir javob bermadi. Matnlaringiz saqlab qolindi, qayta urinib koʻring.", 502)
+
+    g1 = normalize_grade(parse_json(r1) or {}, text1, p1.min_words)
+    g2 = normalize_grade(parse_json(r2) or {}, text2, p2.min_words)
+    if not g1 or not g2:
+        return back("AI javobini oʻqib boʻlmadi. Qayta yuborib koʻring.", 502)
+
+    final_score = round(g1["scaled"] * (1 / 3) + g2["scaled"] * (2 / 3), 1)
+    final_level = scaled_to_level(final_score)
+    combined_text = f"--- TASK 1 ({p1.title}) ---\n{text1}\n\n--- TASK 2 ({p2.title}) ---\n{text2}"
+    merged_feedback = {
+        "title": f"DTM Full Writing (Task 1 + Task 2)",
+        "text": combined_text,
+        "words": len(text1.split()) + len(text2.split()),
+        "score": final_score,
+        "level": final_level,
+        "criteria": g2["criteria"],
+        "strengths": (g1["strengths"][:1] + g2["strengths"][:2]),
+        "errors": (g1["errors"][:3] + g2["errors"][:4]),
+        "next_steps": [
+            f"Task 1 ({p1.task_type}): {g1['scaled']} / 75 ({g1['level']})",
+            f"Task 2 (Essay): {g2['scaled']} / 75 ({g2['level']})",
+        ] + g2["next_steps"][:2],
+        "on_topic": g1["on_topic"] and g2["on_topic"],
+    }
+    row = SkillResult(
+        user_id=current_user.id, skill="writing",
+        scaled_score=final_score, cefr_level=final_level, feedback=merged_feedback
+    )
+    db.session.add(row)
+    db.session.commit()
+    gamify.after_ai_result(current_user.id, "writing", row.id)
+    return redirect(url_for("writing.result", result_id=row.id))
+

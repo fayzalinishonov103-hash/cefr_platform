@@ -205,6 +205,7 @@ class SpeakingPrompt(db.Model):
     prompt = db.Column(db.Text, nullable=False)
     think_seconds = db.Column(db.Integer, default=30)        # preparation time before recording starts
     speak_seconds = db.Column(db.Integer, default=60)        # recording stops automatically after this
+    image_url = db.Column(db.String(255))                    # optional visual comparison picture (Part 1.2)
     is_active = db.Column(db.Boolean, default=True)
 
 

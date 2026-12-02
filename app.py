@@ -62,6 +62,21 @@ def _ensure_part_image_column():
             raise
 
 
+def _ensure_speaking_image_column():
+    """Add speaking_prompt.image_url idempotently."""
+    def has():
+        return "image_url" in {c["name"] for c in inspect(db.engine).get_columns("speaking_prompt")}
+    if has():
+        return
+    try:
+        db.session.execute(text('ALTER TABLE "speaking_prompt" ADD COLUMN image_url VARCHAR(255)'))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        if not has():
+            raise
+
+
 def _csp():
     """Content-Security-Policy. Inline scripts/styles stay allowed (the templates use them); everything else is
     locked to this site plus the few third parties the pages really use."""
@@ -170,6 +185,7 @@ def create_app(config=None):
         db.create_all()
         _ensure_columns()
         _ensure_part_image_column()
+        _ensure_speaking_image_column()
 
     @app.route("/health")
     def health():

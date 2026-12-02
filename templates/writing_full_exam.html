@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Toʻliq 60 Daqiqalik DTM Writing Imtihoni{% endblock %}
+{% block ticker %}{% endblock %}
+{% block content %}
+<form method="post" action="{{ url_for('writing.full_exam_submit') }}" id="fullWriteForm" class="space-y-5">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="p1_id" value="{{ p1.id }}">
+  <input type="hidden" name="p2_id" value="{{ p2.id }}">
+
+  <div class="win sticky top-2 z-30">
+    <div class="p-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="font-bold text-sm">📝 RASMIY DTM WRITING IMTIHONI (TASK 1 + TASK 2)</p>
+        <p class="text-xs" style="color:var(--mut)">Yakuniy ball: 1/3 Task 1 + 2/3 Task 2</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="font-bold text-sm">VAQT: <b id="wTimer" class="text-sky-400">60:00</b></span>
+        <button type="submit" class="btn lime font-bold">TOPSHIRISH VA BAHOLASH</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-5">
+    <section class="win">
+      <div class="wh"><span class="dot"></span><span>TASK 1 · {{ labels.get(p1.task_type, 'Xat')|upper }} (1/3 BALL)</span></div>
+      <div class="p-4 space-y-3 text-sm">
+        <p class="font-bold">{{ p1.title }}</p>
+        <div class="whitespace-pre-line text-xs leading-relaxed p-3 rounded border border-[var(--line)] bg-[var(--field)]">{{ p1.prompt }}</div>
+        <div class="flex justify-between text-xs" style="color:var(--mut)">
+          <span>Tavsiya: {{ p1.min_words }}–{{ p1.max_words }} soʻz (~20 daq)</span>
+          <span>Soʻzlar: <b id="wc1">0</b></span>
+        </div>
+        <textarea name="text1" id="t1" rows="12" class="inp w-full font-sans text-sm" placeholder="Task 1 xatingizni shu yerga yozing...">{{ text1 or '' }}</textarea>
+      </div>
+    </section>
+
+    <section class="win">
+      <div class="wh"><span class="dot"></span><span>TASK 2 · ESSAY (2/3 BALL)</span></div>
+      <div class="p-4 space-y-3 text-sm">
+        <p class="font-bold">{{ p2.title }}</p>
+        <div class="whitespace-pre-line text-xs leading-relaxed p-3 rounded border border-[var(--line)] bg-[var(--field)]">{{ p2.prompt }}</div>
+        <div class="flex justify-between text-xs" style="color:var(--mut)">
+          <span>Tavsiya: {{ p2.min_words }}–{{ p2.max_words }} soʻz (~40 daq)</span>
+          <span>Soʻzlar: <b id="wc2">0</b></span>
+        </div>
+        <textarea name="text2" id="t2" rows="12" class="inp w-full font-sans text-sm" placeholder="Task 2 essengizni shu yerga yozing...">{{ text2 or '' }}</textarea>
+      </div>
+    </section>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  function countWords(s) { return (s.trim().match(/\S+/g) || []).length; }
+  const t1 = document.getElementById("t1"), t2 = document.getElementById("t2");
+  const wc1 = document.getElementById("wc1"), wc2 = document.getElementById("wc2");
+  function update() { wc1.textContent = countWords(t1.value); wc2.textContent = countWords(t2.value); }
+  t1.addEventListener("input", update); t2.addEventListener("input", update); update();
+
+  let sec = 60 * 60;
+  const box = document.getElementById("wTimer");
+  setInterval(() => {
+    sec = Math.max(0, sec - 1);
+    box.textContent = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+    if (sec <= 300) box.classList.add("text-rose-500");
+  }, 1000);
+})();
+</script>
+{% endblock %}

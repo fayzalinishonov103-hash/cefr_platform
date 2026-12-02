@@ -13,6 +13,7 @@
       <p class="text-[11px] mt-4" style="color:var(--mut)">Hisob soddalashtirilgan, rasmiy imtihon natijasidan farq qilishi mumkin.</p>
       <div class="mt-5 flex gap-3 flex-wrap">
         <a class="btn" style="background:linear-gradient(135deg, #0ea5e9, #2563eb);color:#fff;border-color:#0284c7;font-weight:700;" href="{{ url_for('certificate.attempt_certificate', attempt_id=attempt.id) }}" target="_blank">📜 SERTIFIKAT OLISH</a>
+        <button type="button" class="btn lime font-bold" onclick="downloadCEFRShareCard({skill:'{{ attempt.test.skill|upper }}', level:'{{ attempt.cefr_level }}', score:'{{ attempt.scaled_score }}', maxScore:'75', userName:'{{ current_user.name|e }}'})">📤 NATIJANI ULASHISH</button>
         <a class="btn" href="{{ url_for('main.dashboard') }}">DASHBOARD</a>
         <a class="btn w" href="{{ url_for(attempt.test.skill ~ '.tests') }}">YANA TEST</a>
       </div>
@@ -44,7 +45,13 @@
               <td class="p-2">{{ r.text|truncate(70) }}</td>
               <td class="p-2">{{ r.given }}</td>
               <td class="p-2">{{ r.correct }}</td>
-              <td class="p-2"><span class="px-2 py-0.5 font-bold" style="color:#0a0a0a;background:{{ 'var(--lime)' if r.ok else '#ffb4b4' }}">{{ 'TOʻGʻRI' if r.ok else ('JAVOBSIZ' if r.empty else 'XATO') }}</span></td>
+              <td class="p-2">
+                <span class="px-2 py-0.5 font-bold" style="color:#0a0a0a;background:{{ 'var(--lime)' if r.ok else '#ffb4b4' }}">{{ 'TOʻGʻRI' if r.ok else ('JAVOBSIZ' if r.empty else 'XATO') }}</span>
+                {% if not r.ok %}
+                <button type="button" class="ml-1 px-2 py-0.5 text-[11px] font-bold border border-sky-500/40 rounded bg-sky-500/10 text-sky-500 hover:bg-sky-500/20" data-explain-q="{{ r.number }}">💡 AI tushuntirsin</button>
+                <div class="mt-1.5 hidden p-2 rounded border border-sky-500/30 bg-sky-500/5 text-[11px] leading-relaxed" data-explain-out="{{ r.number }}"></div>
+                {% endif %}
+              </td>
             </tr>{% endfor %}
           </tbody></table></div>
       </div>
@@ -75,4 +82,35 @@
   </section>
   {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='share_card.js') }}"></script>
+<script>
+(function () {
+  const csrf = "{{ csrf_token() }}";
+  document.addEventListener("click", async e => {
+    const btn = e.target.closest("[data-explain-q]");
+    if (!btn) return;
+    const q = +btn.dataset.explainQ;
+    const out = document.querySelector('[data-explain-out="' + q + '"]');
+    btn.disabled = true;
+    out.classList.remove("hidden");
+    out.textContent = "AI dalil qidirmoqda…";
+    try {
+      const r = await fetch("{{ url_for('reading.explain', attempt_id=attempt.id) }}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify({ question: q })
+      });
+      const d = await r.json().catch(() => ({}));
+      out.textContent = d.explanation || d.error || "Xatolik yuz berdi.";
+    } catch (err) {
+      out.textContent = "Internet aloqasi yoʻq.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
 {% endblock %}

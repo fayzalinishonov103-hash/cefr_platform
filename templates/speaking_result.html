@@ -13,6 +13,7 @@
       <p class="text-[11px] mt-4" style="color:var(--mut)">Bu AI bahosi, taxminiy. U ovozni emas, matnga aylantirilgan javobni baholaydi, shuning uchun talaffuz hisobga olinmagan.</p>
       <div class="mt-5 flex gap-3 flex-wrap">
         <a class="btn" href="{{ url_for('speaking.task', prompt_id=f.prompt_id) }}">QAYTA GAPIRISH</a>
+        <button type="button" class="btn lime font-bold" onclick="downloadCEFRShareCard({skill:'SPEAKING', level:'{{ g.level }}', score:'{{ g.scaled }}', maxScore:'75', userName:'{{ current_user.name|e }}'})">📤 NATIJANI ULASHISH</button>
         <a class="btn w" href="{{ url_for('main.dashboard') }}">DASHBOARD</a>
       </div>
     </div>
@@ -103,4 +104,7 @@
   </section>
   {% endif %}
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='share_card.js') }}"></script>
 {% endblock %}

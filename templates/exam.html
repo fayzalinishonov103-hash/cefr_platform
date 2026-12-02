@@ -244,7 +244,10 @@
       {% endif %}
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 flex-wrap">
+      {% if exam and exam.finished_at %}
+      <button type="button" class="btn lime !text-xs !py-2.5 font-bold" onclick="downloadCEFRShareCard({skill:'DTM CEFR MOCK', level:'{{ exam.cefr_level }}', score:'{{ exam.overall_score }}', maxScore:'75', userName:'{{ current_user.name|e }}'})">📤 NATIJANI ULASHISH</button>
+      {% endif %}
       <a class="btn w !text-xs !py-2.5" href="{{ url_for('main.dashboard') }}">DASHBOARD</a>
       <a class="btn w !text-xs !py-2.5" href="{{ url_for('skills.profile') }}">PROFIL VA STATISTIKA</a>
     </div>
@@ -252,4 +255,7 @@
 
 {% endif %}
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='share_card.js') }}"></script>
 {% endblock %}
