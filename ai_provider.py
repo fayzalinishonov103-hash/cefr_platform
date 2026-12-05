@@ -37,6 +37,12 @@ def _chat_providers():
             "https://api.groq.com/openai/v1",
             "qwen/qwen3.8-27b",
         ))
+        providers.append((
+            "groq_20b",
+            os.environ["GROQ_API_KEY"],
+            "https://api.groq.com/openai/v1",
+            "openai/gpt-oss-20b",
+        ))
     gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if gemini_key:
         providers.append((
@@ -59,6 +65,12 @@ def _chat_providers():
             "https://openrouter.ai/api/v1",
             os.environ.get("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
         ))
+        providers.append((
+            "openrouter_gemma",
+            os.environ["OPENROUTER_API_KEY"],
+            "https://openrouter.ai/api/v1",
+            "google/gemma-3-27b-it:free",
+        ))
     if os.environ.get("HF_TOKEN"):
         providers.append((
             "huggingface",
@@ -67,6 +79,35 @@ def _chat_providers():
             os.environ.get("HF_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
         ))
     return providers
+
+
+def _pollinations_chat(system: str, user: str, json_mode: bool, timeout: float) -> str:
+    """Zero-key free fallback via Pollinations OpenAI-compatible endpoint."""
+    import json
+    import urllib.request
+    sys_msg = system + ("\nReturn ONLY a valid JSON object, no markdown." if json_mode else "")
+    payload = {
+        "model": "openai",
+        "messages": [{"role": "system", "content": sys_msg}, {"role": "user", "content": user}],
+    }
+    req = urllib.request.Request(
+        "https://text.pollinations.ai/openai",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "User-Agent": "LeviCEFR/1.0"},
+    )
+    with urllib.request.urlopen(req, timeout=min(timeout, 30.0)) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    content = (data.get("choices", [{}])[0].get("message", {}).get("content") or "").strip()
+    if json_mode and content.startswith("```"):
+        lines = content.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        content = "\n".join(lines).strip()
+    if not content:
+        raise ValueError("Empty response from Pollinations")
+    return content
 
 
 def has_any_chat_key() -> bool:
@@ -85,7 +126,8 @@ def chat_completion(
 ) -> str:
     """Call the first working LLM provider; automatically fall back on 429/quota/server errors."""
     providers = _chat_providers()
-    if not providers:
+    allow_zero_key = os.environ.get("ENABLE_POLLINATIONS_FALLBACK") == "1"
+    if not providers and not allow_zero_key:
         raise NoApiKey("Hech qanday AI kaliti topilmadi (OPENAI_API_KEY, GROQ_API_KEY yoki GEMINI_API_KEY).")
 
     from openai import OpenAI
@@ -140,7 +182,16 @@ def chat_completion(
             log.warning("AI provider '%s' failed (%s), trying next fallback if available...", name, exc)
             continue
 
-    raise last_err
+    if allow_zero_key or os.environ.get("ENABLE_POLLINATIONS_FALLBACK") == "1":
+        try:
+            return _pollinations_chat(system, user, json_mode, timeout)
+        except Exception as exc:
+            last_err = exc
+            log.warning("Zero-key Pollinations fallback failed: %s", exc)
+
+    if last_err:
+        raise last_err
+    raise NoApiKey("Hech qanday AI kaliti topilmadi.")
 
 
 def transcribe_audio(data: bytes, filename: str, timeout: float = 60.0) -> str:

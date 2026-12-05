@@ -87,3 +87,25 @@ def test_tts_falls_back_to_edge_tts_when_no_openai(monkeypatch):
     monkeypatch.setattr(ai_provider, "edge_tts_bytes", lambda v, t: b"ID3-EDGE-" + v.encode())
     out = ai_provider.synthesize_tts("onyx", "Test sentence")
     assert out == b"ID3-EDGE-onyx"
+
+
+def test_pollinations_zero_key_fallback_on_provider_error(monkeypatch):
+    for k in ("OPENAI_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-fail")
+    monkeypatch.setenv("ENABLE_POLLINATIONS_FALLBACK", "1")
+
+    class FailCompletions:
+        def create(self, **kwargs):
+            raise RuntimeError("429 quota")
+
+    class FailOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = type("Chat", (), {"completions": FailCompletions()})()
+
+    import openai
+    monkeypatch.setattr(openai, "OpenAI", FailOpenAI)
+    monkeypatch.setattr(ai_provider, "_pollinations_chat", lambda s, u, j, t: '{"level":"B2","ok":true}')
+
+    out = ai_provider.chat_completion("sys", "usr", json_mode=True)
+    assert out == '{"level":"B2","ok":true}'
